@@ -11,6 +11,13 @@ export interface Project {
   projectDetailsPageSlug?: string;
   isWorking: boolean;
   order?: number;
+  /** Pinned to the top of the Projects page and the landing page. */
+  featured?: boolean;
+  /**
+   * Tall screenshot of the live site, shown scrolling inside a browser frame.
+   * `url` is the address shown in the frame's address bar.
+   */
+  preview?: { src: string; url: string; width: number; height: number };
 }
 
 export interface ProjectCaseStudyFrontmatter {
@@ -28,6 +35,8 @@ export interface ProjectCaseStudyFrontmatter {
   challenges?: string[];
   learnings?: string[];
   isPublished: boolean;
+  /** Screenshot of the live site, shown scrolling in a browser frame. */
+  preview?: { src: string; url: string; width: number; height: number };
 }
 
 export interface ProjectCaseStudy {

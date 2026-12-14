@@ -1,16 +1,16 @@
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Separator } from "@/components/ui/separator";
-import { canOptimizeImage } from "@/lib/image";
 import { ProjectCaseStudyFrontmatter } from "@/types/project";
 import rehypeHighlight from "@shikijs/rehype";
 import { MDXRemote } from "next-mdx-remote/rsc";
 import { Link } from "next-view-transitions";
-import Image from "next/image";
+import remarkGfm from "remark-gfm";
 
 import Github from "../svgs/Github";
 import Website from "../svgs/Website";
 import { ProjectComponents } from "./ProjectComponents";
+import { ProjectMedia } from "./ProjectMedia";
 
 interface ProjectContentProps {
   frontmatter: ProjectCaseStudyFrontmatter;
@@ -31,6 +31,7 @@ export function ProjectContent({ frontmatter, content }: ProjectContentProps) {
     status,
     challenges,
     learnings,
+    preview,
   } = frontmatter;
 
   const statusVariant =
@@ -46,13 +47,12 @@ export function ProjectContent({ frontmatter, content }: ProjectContentProps) {
       <header className="mb-8 space-y-6">
         {image && (
           <div className="relative aspect-video overflow-hidden rounded-lg">
-            <Image
-              src={image}
-              alt={title}
-              fill
-              className="object-cover"
+            <ProjectMedia
+              title={title}
+              image={image}
+              preview={preview}
               priority
-              unoptimized={!canOptimizeImage(image)}
+              sizes="(max-width: 896px) 100vw, 896px"
             />
           </div>
         )}
@@ -165,7 +165,7 @@ export function ProjectContent({ frontmatter, content }: ProjectContentProps) {
       </div>
 
       {/* Challenges and Learnings */}
-      {(challenges?.length || learnings?.length) && (
+      {((challenges?.length ?? 0) > 0 || (learnings?.length ?? 0) > 0) && (
         <div className="mb-8 grid gap-6 md:grid-cols-2">
           {challenges && challenges.length > 0 && (
             <div className="rounded-lg border border-yellow-200 bg-yellow-50 p-4 dark:border-yellow-800 dark:bg-yellow-950/20">
@@ -214,6 +214,7 @@ export function ProjectContent({ frontmatter, content }: ProjectContentProps) {
           components={ProjectComponents}
           options={{
             mdxOptions: {
+              remarkPlugins: [remarkGfm],
               rehypePlugins: [
                 [
                   rehypeHighlight,

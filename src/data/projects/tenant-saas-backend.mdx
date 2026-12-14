@@ -1,0 +1,67 @@
+---
+title: "Tenant SaaS Backend"
+description: "Multi-tenant SaaS API in Go with tenant isolation enforced by PostgreSQL row-level security. Database-driven RBAC, rotating refresh tokens with theft detection, invitations, API keys, plan quotas and an audit log."
+image: "/project/tenant-saas-backend-cover.webp"
+technologies:
+  - "Go"
+  - "PostgreSQL"
+  - "Docker"
+github: "https://github.com/satyamsingh5512/Saas-Backend"
+live: ""
+timeline: "Jul 2026"
+role: "Solo developer · Backend"
+status: "completed"
+featured: false
+isPublished: true
+challenges:
+  - "A single missing WHERE clause in a multi-tenant app leaks one customer's data to another."
+  - "Row-level security is silently ignored by a database superuser, so the app must never connect as one."
+  - "Invite tokens, API keys and login by email must be looked up before the tenant is known."
+learnings:
+  - "Pushing isolation into the database turns a whole class of application bugs into non-events."
+  - "Tests run as a superuser can pass for the wrong reason, so they must run as the restricted role."
+  - "A narrowly scoped SECURITY DEFINER function is safer than weakening a policy."
+---
+
+## Overview
+
+Every B2B SaaS needs the same foundation before it can build its real product: organisations, users, roles, invitations, billing limits and an audit trail. This project is that layer, written in Go with Gin, GORM and PostgreSQL. One application instance and one database serve many tenants, and isolation is enforced by the database rather than only by application code.
+
+## What it covers
+
+| Area | Details |
+| --- | --- |
+| Onboarding | Creates an organisation and its first owner atomically |
+| Authentication | Password login, refresh-token rotation with theft detection, password reset, email verification, GitHub OAuth |
+| Authorisation | Database-driven RBAC with 5 seeded roles and 22 permissions, editable per tenant |
+| Isolation | PostgreSQL row-level security on every tenant-scoped table |
+| Teams and projects | Grouping, membership, archival, soft delete |
+| Files | Tenant-scoped attachments, local or S3, with plan storage quotas |
+| Invitations | Single-use hashed tokens that work without an existing account |
+| API keys | Scoped machine credentials, hashed at rest and revocable |
+| Billing | Plan catalogue, per-tenant subscription, enforced seat, project and storage quotas |
+| Notifications | In-app feed with unread tracking and transactional email through Resend |
+| Audit | An append-only compliance log and a product-facing activity timeline |
+| Workspace UI | A dashboard embedded in the binary |
+
+## Tenant isolation in three layers
+
+Isolation is enforced independently at three levels, so a mistake in one does not become a leak.
+
+- **Identity comes only from a verified credential.** A pre-authentication tenant header or subdomain only routes unauthenticated pages, and it is rejected if it contradicts the credential.
+- **Every query runs inside a scoped transaction.** A small package sets the tenant id with `SET LOCAL`, so the value cannot leak between pooled connections.
+- **The app connects as a restricted role** that is neither a superuser nor able to bypass row-level security. A superuser would silently switch isolation off.
+
+Three lookups cannot know the tenant in advance: invite tokens, API keys and login by email. Rather than weaken the policies, each is exposed through a narrow `SECURITY DEFINER` function that does one indexed equality match on a high-entropy secret.
+
+## Code structure
+
+Each domain is a self-contained module with the same four files: entities, a repository that goes through the tenant-scoped transaction helper, a service holding business rules that returns typed errors, and a handler that only binds HTTP. Handlers never touch the database, and repositories never make authorisation decisions. Every response uses one envelope with a request id that matches the `X-Request-ID` header and the logs.
+
+## Tech stack
+
+- **Language and HTTP**: Go, Gin
+- **Data**: PostgreSQL 16 with RLS, CITEXT, JSONB and triggers, via GORM and pgx
+- **Migrations**: golang-migrate, embedded with `go:embed`
+- **Auth**: JWT access tokens, rotating opaque refresh tokens, bcrypt, SHA-256 for high-entropy secrets
+- **Logging and local infra**: `log/slog` with JSON output, Docker Compose

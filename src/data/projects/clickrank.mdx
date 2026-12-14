@@ -1,0 +1,73 @@
+---
+title: "ClickRank"
+description: "Learning-to-rank search platform. Redis serves candidates, an XGBoost model on ONNX re-ranks them behind a circuit breaker, and click events stream through Kafka back into the feature store. Latency figures are design targets, not measurements."
+image: "/project/clickrank-cover.webp"
+technologies:
+  - "Java"
+  - "Spring Boot"
+  - "Python"
+  - "FastAPI"
+  - "Kafka"
+  - "Redis"
+  - "PostgreSQL"
+  - "React"
+  - "TypeScript"
+  - "Docker"
+  - "Kubernetes"
+github: "https://github.com/satyamsingh5512/clickRank"
+live: ""
+timeline: "Mar 2026"
+role: "Solo developer · Full stack and ML"
+status: "in-progress"
+featured: false
+isPublished: true
+challenges:
+  - "Re-ranking with a model must not turn a model outage into a search outage."
+  - "Ranking features must update from live clicks without a batch job."
+learnings:
+  - "A cheap first stage plus an expensive second stage keeps latency predictable."
+  - "A circuit breaker with a plain fallback ranking makes the ML service optional at runtime."
+---
+
+## Overview
+
+ClickRank replaces a static database text search with a two-stage learning-to-rank pipeline. It captures what users click in real time and uses it to reorder results so the most relevant items rise.
+
+## Architecture
+
+```text
+React (Vite) ──► API gateway (rate limiting)
+                      │
+              LTR orchestrator (Spring Boot)
+        ┌─────────────┼───────────────────────┐
+   L1 candidates   feature lookup        re-rank (circuit breaker)
+   Redis ZSet      Redis feature store   FastAPI + XGBoost on ONNX
+   (PostgreSQL fallback)
+
+POST /clicks ──► Kafka ──► Kafka Streams ──► feature writer ──► Redis
+```
+
+## Serving flow
+
+1. The client sends search and click events through the gateway.
+2. The orchestrator retrieves candidates from a Redis sorted set, with PostgreSQL as a fallback.
+3. It batches feature lookups from the Redis feature store.
+4. The inference service re-ranks the candidates with an XGBoost model exported to ONNX.
+5. Kafka and Kafka Streams keep features and trending data current from the click stream.
+
+## Fault tolerance
+
+The orchestrator calls the model through a Resilience4j circuit breaker. If the ML service fails or slows down, results fall back to the plain Redis ordering, so users never see an error page.
+
+## Targets, not results
+
+The repository states design targets of a p95 under 35 ms end to end and more than 3,000 queries per second. These have not been measured yet, and this page does not present them as results.
+
+## Tech stack
+
+- **Frontend**: React, Vite, TypeScript
+- **Backend**: Java with Spring Boot, Python with FastAPI
+- **Streaming**: Kafka, Kafka Streams
+- **Data**: Redis (sorted sets and feature store), PostgreSQL
+- **ML**: XGBoost, ONNX
+- **Infrastructure**: Docker, Kubernetes, Terraform

@@ -1,0 +1,67 @@
+---
+title: "RefundGuard"
+description: "AI support agent that proposes refunds and never moves money itself. A LangGraph agent reads payment records over MCP, policy rules gate every proposal, a human approves risky ones, and a Temporal workflow executes the refund exactly once, even through worker crashes."
+image: "/project/refundguard-cover.webp"
+technologies:
+  - "Java"
+  - "Python"
+  - "PostgreSQL"
+  - "Docker"
+github: "https://github.com/satyamsingh5512/Refund-Guard"
+live: ""
+timeline: "Nov 2026"
+role: "Solo developer · Backend and AI"
+status: "completed"
+featured: true
+isPublished: true
+challenges:
+  - "A prompt-injected or confused model must not be able to over-refund."
+  - "A worker that crashes after the payment commits but before the workflow records it must not refund twice."
+  - "Tool access has to be scoped so an agent only ever sees its own customer."
+learnings:
+  - "Treat the LLM as an untrusted proposer and enforce limits in code on both sides of it."
+  - "Idempotency keys derived from the workflow id make retries safe by construction."
+  - "A chaos script that kills workers on a timer finds problems that unit tests do not."
+---
+
+## Overview
+
+A customer writes "I was charged twice." A LangGraph agent reads the real payment records through MCP tools and proposes one of four actions: a full refund, a partial refund, a reply with no refund, or escalation to a human.
+
+The agent cannot move money. Deterministic policy rules check every proposal. Large or risky refunds wait for a person in a web console. The approved refund then runs inside a Temporal workflow that executes it exactly once. An evaluation suite in CI is built to fail the build if the agent gets less accurate or less safe.
+
+All customers, payments and tickets in the repository are synthetic.
+
+## How it works
+
+1. `POST /tickets` stores the ticket and starts `RefundWorkflow` with id `refund-<ticket_id>`. Temporal rejects a second workflow with the same id.
+2. The agent graph runs `classify_ticket`, `gather_evidence`, `check_policy_docs` and `draft_proposal`, with at most 3 model calls, 6 tool calls and a token budget. A proposal that fails validation, exceeds a cap, or points at a payment the tools never returned becomes an escalation.
+3. A policy step applies rules from a YAML file. Some cases are blocked outright, some need a human (a large amount, an old payment, many recent refunds, a fraud claim, low confidence), and only small, data-confirmed duplicate charges are auto-approved.
+4. For human review the workflow waits for an approver's signal. After 24 hours a durable timer escalates.
+5. `execute_refund` calls the payments service with a key derived from the workflow id. The service locks the payment row, re-checks the hard limits, and writes the refund, both ledger entries and an audit row in one transaction, then stores the response against the key.
+
+## Design decisions
+
+- **The model cannot move money.** Its only write is `propose_refund`. Policy rules and the payments service's own limits still hold if the agent is fully hijacked.
+- **Temporal** provides retries with the same input, durable 24-hour timers, signals, and one run per ticket.
+- **MCP** puts the tools in a separate process with a least-privilege token and server-side customer scoping.
+- **pgvector** lives in the same PostgreSQL, because one short policy document does not justify a second database.
+- **Three separate tokens**: the MCP server can read and store proposals, only the worker can refund, and approvers use a JWT that cannot call the refund endpoint. Integration tests check each boundary.
+- **One VM with Docker Compose**, because seven containers fit and Kubernetes would add nothing here.
+
+## Exactly-once crash test
+
+A script sends 100 refund tickets, kills the worker every few seconds, restarts it and checks the database. The worker also exits on purpose right after the payments service commits a refund and before Temporal records it.
+
+In the recorded run the worker exited by itself 51 times right after a committed refund. Of the 97 refunds, 33 were completed by a retried activity that received the stored response for its idempotency key instead of refunding again. Three tickets that were killed on every attempt during the agent step were escalated without moving any money, which is the intended safe outcome.
+
+## What is not done yet
+
+No evaluation against a real model has been run, so the repository publishes no accuracy numbers and says so. The failure-case document is waiting on that first run. The policy thresholds are demo choices, not those of a real company.
+
+## Tech stack
+
+- **Agent**: Python, LangGraph, MCP tools, Pydantic validation
+- **Payments, API and policy**: Java service with PostgreSQL and pgvector
+- **Workflow**: Temporal
+- **Deployment**: Docker Compose with Caddy for TLS

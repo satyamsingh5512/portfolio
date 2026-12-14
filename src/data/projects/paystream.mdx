@@ -1,0 +1,75 @@
+---
+title: "PayStream"
+description: "Event-driven payments platform of nine services. Saga orchestration with compensating transactions, CQRS, transactional outbox, a rule-based fraud service, an immutable double-entry ledger and live WebSocket notifications, with Prometheus and Grafana."
+image: "/project/paystream-cover.webp"
+technologies:
+  - "Java"
+  - "Spring Boot"
+  - "Kafka"
+  - "PostgreSQL"
+  - "Redis"
+  - "React"
+  - "TypeScript"
+  - "Docker"
+  - "Prometheus"
+  - "Grafana"
+github: "https://github.com/satyamsingh5512/paystream"
+live: ""
+timeline: "Jun 2026"
+role: "Solo developer · Full stack"
+status: "completed"
+featured: false
+isPublished: true
+challenges:
+  - "A payment spans several services, so a failure halfway must undo the earlier steps."
+  - "Fraud checks should not slow the request path but must still block a bad payment."
+  - "A balance change and its event must not drift apart."
+learnings:
+  - "A saga with compensating transactions is easier to reason about than a distributed transaction."
+  - "Giving each stateful service its own database keeps ownership clear."
+---
+
+## Overview
+
+PayStream is a payment processing platform split into services. It demonstrates Saga orchestration, CQRS, the transactional outbox, real-time fraud detection, an immutable double-entry ledger and live WebSocket notifications, wired together with full observability.
+
+## Architecture
+
+```text
+React dashboard ──► API gateway (JWT, Redis rate limit, correlation id)
+                        │
+     ┌──────────┬───────┴────────┬───────────────┐
+   auth      account        transaction       fraud / ledger / notification
+                                │
+                              Kafka
+```
+
+| Service | Responsibility | Key patterns |
+| --- | --- | --- |
+| api-gateway | Single entry point | JWT validation, Redis rate limit, correlation id |
+| auth-service | Authentication | RSA-256 with JWKS, login lockout, BCrypt |
+| account-service | Balances | CQRS, optimistic locking, transactional outbox |
+| transaction-service | Payments | Saga orchestration, Resilience4j, compensation |
+| fraud-service | Risk scoring | Velocity, amount and geography rules over Kafka |
+| notification-service | Real-time and email | WebSocket and STOMP, Redis presence, email fallback |
+| ledger-service | Accounting | Immutable double-entry with a database trigger, reconciliation |
+| eureka-server and config-server | Platform | Service discovery, central configuration |
+
+## The payment saga
+
+1. The client posts a transaction and the transaction service debits the source account.
+2. A `payment-initiated` event goes to Kafka and the fraud service scores it.
+3. On approval, the destination is credited and `payment-completed` is published.
+4. The notification service pushes the result to the user over WebSocket, and the ledger service records the double-entry.
+5. On any failure the saga runs compensating transactions, reverses the debit and marks the transaction failed.
+
+## Quality
+
+Maven modules and frontend tests use Testcontainers against real infrastructure. The repository records 22 tests across 9 Maven modules and 5 frontend tests passing. Each service publishes OpenAPI documentation, and architecture decisions are written up as ADRs.
+
+## Tech stack
+
+- **Backend**: Spring Boot 3.3, Java 21 with virtual threads, Spring Security, Spring Cloud (Gateway, Config, Eureka), Spring Kafka, JPA with Flyway, Resilience4j
+- **Data**: PostgreSQL 16 with one database per stateful service, Redis, Apache Kafka
+- **Frontend**: React 18, TypeScript in strict mode, Vite, Tailwind, Zustand, TanStack Query, Recharts, STOMP and SockJS
+- **Observability**: Micrometer, Prometheus, Grafana, structured JSON logs, correlation id propagation

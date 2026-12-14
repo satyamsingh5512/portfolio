@@ -14,21 +14,33 @@ import {
 } from "@/components/ui/dialog";
 import { type Project } from "@/types/project";
 import { Link } from "next-view-transitions";
-import Image from "next/image";
 import React, { useCallback, useState } from "react";
 
 import ArrowRight from "../svgs/ArrowRight";
 import Github from "../svgs/Github";
 import PlayCircle from "../svgs/PlayCircle";
 import Website from "../svgs/Website";
+import { Badge } from "../ui/badge";
 import { Hint } from "../ui/hint";
+import { ProjectMedia } from "./ProjectMedia";
 
 interface ProjectCardProps {
   project: Project;
+  /** Above-the-fold cards load their media eagerly. */
+  priority?: boolean;
 }
 
-function ProjectCardComponent({ project }: ProjectCardProps) {
+function ProjectCardComponent({ project, priority = false }: ProjectCardProps) {
   const [dialogOpen, setDialogOpen] = useState<boolean>(false);
+
+  // Repo-only projects set `link` to their GitHub URL (or "#"); a "website"
+  // icon pointing at the same repo is just a duplicate of the GitHub icon.
+  const hasWebsite = Boolean(
+    project.live ||
+      (project.link &&
+        project.link !== "#" &&
+        project.link !== project.github),
+  );
 
   const handleDialogChange = useCallback((open: boolean) => {
     setDialogOpen(open);
@@ -38,15 +50,17 @@ function ProjectCardComponent({ project }: ProjectCardProps) {
     <Card className="group relative h-full w-full overflow-hidden border-gray-100 p-0 shadow-none transition-all dark:border-gray-800">
       <CardHeader className="p-0">
         <div className="group relative aspect-video overflow-hidden">
-          <Image
-            className="h-full w-full object-cover"
-            src={project.image}
-            alt={project.title}
-            width={1920}
-            height={1080}
-            sizes="(max-width: 768px) 100vw, 50vw"
-            loading="lazy"
+          <ProjectMedia
+            title={project.title}
+            image={project.image}
+            preview={project.preview}
+            priority={priority}
           />
+          {project.featured && (
+            <Badge className="bg-primary text-primary-foreground absolute top-2 right-2 z-10">
+              Featured
+            </Badge>
+          )}
           {project.video && (
             <Dialog open={dialogOpen} onOpenChange={handleDialogChange}>
               <DialogTrigger
@@ -85,7 +99,6 @@ function ProjectCardComponent({ project }: ProjectCardProps) {
               <Link
                 href={project.projectDetailsPageSlug}
                 className="relative z-20"
-                prefetch={false}
               >
                 <h3 className="group-hover:text-primary text-base leading-tight font-semibold hover:cursor-pointer sm:text-xl">
                   {project.title}
@@ -97,6 +110,7 @@ function ProjectCardComponent({ project }: ProjectCardProps) {
               </h3>
             )}
             <div className="flex flex-shrink-0 items-center gap-1">
+              {hasWebsite && (
               <Hint label="View Website">
                 <Link
                   className="text-secondary hover:text-primary relative z-20 inline-flex size-11 items-center justify-center transition-colors"
@@ -110,6 +124,7 @@ function ProjectCardComponent({ project }: ProjectCardProps) {
                   </span>
                 </Link>
               </Hint>
+              )}
               {project.github && (
                 <Hint label="View GitHub">
                   <Link
@@ -180,7 +195,6 @@ function ProjectCardComponent({ project }: ProjectCardProps) {
               href={project.projectDetailsPageSlug}
               aria-label={`View details of ${project.title}`}
               className="text-secondary hover:text-primary relative z-20 flex min-h-11 items-center gap-1 text-xs whitespace-nowrap underline-offset-4 transition-colors hover:underline sm:gap-2 sm:text-sm"
-              prefetch={false}
             >
               View Details{" "}
               <ArrowRight aria-hidden="true" className="size-3 sm:size-4" />
@@ -195,7 +209,6 @@ function ProjectCardComponent({ project }: ProjectCardProps) {
           className="absolute inset-0 z-10"
           tabIndex={-1}
           aria-hidden="true"
-          prefetch={false}
         >
           <span className="sr-only">View {project.title} details</span>
         </Link>

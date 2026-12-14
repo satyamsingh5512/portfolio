@@ -137,7 +137,6 @@ export function DBProjectCard({ project }: DBProjectCardProps) {
             className="text-primary relative z-20 flex min-h-11 items-center gap-1 text-sm whitespace-nowrap hover:underline sm:text-base"
             href={project.projectDetailsPageSlug}
             aria-label={`View details of ${project.title}`}
-            prefetch={false}
           >
             <span>View Details</span>
             <ArrowRight aria-hidden="true" />
@@ -151,7 +150,6 @@ export function DBProjectCard({ project }: DBProjectCardProps) {
           className="absolute inset-0 z-10"
           tabIndex={-1}
           aria-hidden="true"
-          prefetch={false}
         >
           <span className="sr-only">View {project.title}</span>
         </Link>

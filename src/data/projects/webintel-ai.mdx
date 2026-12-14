@@ -1,0 +1,73 @@
+---
+title: "WebIntel AI"
+description: "Distributed web intelligence platform. Celery schedules Scrapy and Playwright crawls, Kafka carries raw HTML to extraction workers, and results land in PostgreSQL, Elasticsearch, Neo4j and MinIO, with a React operations console on a FastAPI and GraphQL API."
+image: "/project/webintel-cover.webp"
+technologies:
+  - "Python"
+  - "FastAPI"
+  - "GraphQL"
+  - "Celery"
+  - "Kafka"
+  - "PostgreSQL"
+  - "Elasticsearch"
+  - "Neo4j"
+  - "React"
+  - "TypeScript"
+github: "https://github.com/satyamsingh5512/WebIntel-AI"
+live: ""
+timeline: "Apr 2026"
+role: "Solo developer · Full stack"
+status: "completed"
+featured: true
+isPublished: true
+challenges:
+  - "Static pages and JavaScript-rendered pages need different crawlers behind one job interface."
+  - "Crawling, extraction and storage must scale and fail independently."
+  - "One extracted record has to be queryable as rows, as full text and as a graph."
+learnings:
+  - "A message queue between crawl and extract keeps a slow parser from stalling the crawlers."
+  - "Polyglot persistence pays off only when each store answers a different question."
+---
+
+## Overview
+
+WebIntel AI turns a list of seed URLs into structured, searchable data. You create a job in the operations console or through the API, and the platform crawls the pages, extracts structured records, stores them in several databases and shows the status and results in a dashboard.
+
+## Architecture
+
+```text
+React ops console ──► FastAPI + GraphQL ──► PostgreSQL
+                            │
+                      Redis (RedBeat)
+                            │
+Celery scheduler ──► Scrapy / Playwright crawlers
+                            │
+                         Kafka
+                            │
+                   Extraction workers
+                            │
+                      Storage worker
+        ┌──────────┬────────┴──┬──────────┬────────┐
+   PostgreSQL  Elasticsearch  Neo4j    MinIO
+```
+
+## How it works
+
+1. A user creates a crawl job in the console or through the API.
+2. Celery, scheduled with RedBeat, runs the crawl tasks. Scrapy handles static pages and Playwright handles pages that need a real browser.
+3. Raw HTML is published to Kafka.
+4. Extraction workers consume it and produce normalised records.
+5. A storage worker writes to PostgreSQL, plus optional Elasticsearch (search), Neo4j (relationships) and MinIO (raw objects).
+6. The API serves job status, data and health or readiness checks to the UI.
+
+## Optional ML and NLP
+
+spaCy, a DistilBERT model from Transformers and Stable-Baselines3 are listed as optional ML and NLP dependencies, so the base crawl, extract and store pipeline runs without them.
+
+## Tech stack
+
+- **Frontend**: React 18, TypeScript, Vite, Tailwind, shadcn/ui, Recharts
+- **Backend**: Python 3.11, FastAPI, Strawberry GraphQL, SQLAlchemy
+- **Workers and queue**: Celery, RedBeat, Kafka
+- **Storage**: PostgreSQL, Elasticsearch, Neo4j, MinIO
+- **Crawling**: Scrapy, Playwright

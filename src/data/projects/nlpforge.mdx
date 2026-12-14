@@ -1,0 +1,60 @@
+---
+title: "NLPForge"
+description: "API-first NLP microservice. spaCy pipeline for entities and keywords, sentence embeddings and similarity, Gemini-backed summaries, and a Redis cache that holds p95 under 20 ms, with 94% test coverage."
+image: "/project/nlpforge-cover.webp"
+technologies:
+  - "Python"
+  - "FastAPI"
+  - "spaCy"
+  - "Redis"
+  - "Docker"
+github: "https://github.com/satyamsingh5512/NLP-Forge"
+live: ""
+timeline: "Jun 2026"
+role: "Solo developer · Backend"
+status: "completed"
+featured: false
+isPublished: true
+challenges:
+  - "Loading an NLP model per request would dominate latency, so models load once at startup."
+  - "Embedding is CPU-bound and must not block the async event loop."
+  - "The LLM call has to be testable without network access or cost."
+learnings:
+  - "Normalising text before hashing it lets different spellings of the same input share a cache entry."
+  - "A provider protocol with a mock implementation keeps the whole suite deterministic."
+---
+
+## Overview
+
+NLPForge exposes reusable REST endpoints for text intelligence. It combines deterministic NLP (spaCy) with LLM-backed tasks (Gemini) in one service, the same pattern commercial text-analysis APIs use, rather than being a single-model demo.
+
+Per the repository, it holds a p95 latency under 20 ms under sustained load with the Redis cache, and its pytest suite reaches 94% coverage using mocked LLM responses.
+
+## Endpoints
+
+| Endpoint | Task | Backing |
+| --- | --- | --- |
+| `POST /ner` | Named entity recognition | spaCy |
+| `POST /keywords` | Keywords and phrases | spaCy noun chunks and frequency |
+| `POST /readability` | Flesch, Flesch-Kincaid grade, ARI, reading time | Pure Python |
+| `POST /summarize` | Abstractive summary | Gemini API, with a mock fallback |
+| `POST /embeddings` | 384-dimension sentence vectors | all-MiniLM-L6-v2 |
+| `POST /similarity` | Cosine similarity of two texts | sentence-transformers |
+| `POST /analyze` | Several tasks in one call | Concurrent `asyncio.gather` |
+| `GET /metrics` | Request counts, cache hit rate, p95 latency | In-process counters |
+
+## How it works
+
+- **Preprocessing.** Input is normalised first. spaCy then tokenises, lemmatises, tags parts of speech and finds entities in one pass. The pipeline loads once at startup through FastAPI's lifespan hook.
+- **Caching.** Keys follow the pattern `nlpforge:{task}:{model}:{sha256(normalised text)}`, so extra whitespace or capital letters do not defeat the cache. Redis is optional. Without it the service runs normally with caching off. Time-to-live values are tuned per task.
+- **Summaries.** A client interface decouples the route from the provider. With an API key set, a real Gemini client with three retries and exponential backoff is injected. Otherwise a mock returns a deterministic stub, and tests always use the mock.
+- **Embeddings.** The model loads once and encoding runs in a worker thread so the event loop stays free.
+- **Aggregation.** `/analyze` runs the requested tasks concurrently, each checking its own cache entry, and reports a cache hit only if every sub-task hit.
+
+## Tech stack
+
+- **API**: FastAPI, Pydantic v2, Uvicorn
+- **NLP**: spaCy `en_core_web_sm`, sentence-transformers `all-MiniLM-L6-v2`
+- **LLM**: Gemini 1.5 Flash over REST
+- **Cache**: Redis 7, asyncio client
+- **Testing**: pytest, pytest-asyncio, pytest-cov

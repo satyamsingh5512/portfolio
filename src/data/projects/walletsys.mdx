@@ -1,0 +1,88 @@
+---
+title: "WalletSys"
+description: "Digital wallet backend built around an immutable double-entry ledger. Optimistic locking prevents double spends, a transactional outbox publishes events to Kafka reliably, and an idempotency protocol makes client retries safe."
+image: "/project/walletsys-cover.webp"
+technologies:
+  - "Java"
+  - "Spring Boot"
+  - "PostgreSQL"
+  - "Redis"
+  - "Kafka"
+  - "Docker"
+  - "Kubernetes"
+  - "Prometheus"
+  - "Grafana"
+github: "https://github.com/satyamsingh5512/Ledger-Digital-Wallet"
+live: ""
+timeline: "Jul 2026"
+role: "Solo developer · Backend"
+status: "completed"
+featured: false
+isPublished: true
+challenges:
+  - "Two requests spending the same balance at the same moment must never both succeed."
+  - "A transfer must write the balance change, both ledger entries and the event atomically, yet still reach Kafka."
+  - "A client that retries after a timeout must not move money twice."
+learnings:
+  - "Under real contention PostgreSQL reports deadlocks as well as version conflicts, so the retry logic has to cover both."
+  - "Retry limits chosen by measuring a deadlock storm held up better than ones chosen by guessing."
+  - "A manual flush bypasses Spring's exception translation, so the exception has to be translated explicitly."
+---
+
+## Overview
+
+WalletSys is a wallet backend modelled on the patterns payment companies use: an append-only double-entry ledger, protection against double spending, reliable event publishing and safe retries. It is built on Java 21 and Spring Boot 3, and every design choice in the repository comes with its reason.
+
+## Life of a transfer
+
+1. A Redis-backed token bucket rate limits the caller, keyed by user id or IP.
+2. A JWT filter authenticates the request, with a cache-aside user lookup in Redis.
+3. The controller validates the body and requires an `Idempotency-Key` header.
+4. The service checks the idempotency record and replays the stored response if the key was already processed.
+5. One database transaction debits the source wallet, credits the destination, writes both ledger entries and writes an outbox event.
+6. If another writer collides on the same wallet row, the attempt rolls back completely and retries with backoff.
+7. A separate poller, running every 500 ms, publishes pending outbox rows to Kafka.
+8. A consumer sends the notification, idempotently.
+
+## Key decisions
+
+### Optimistic locking, not row locks
+
+Every write to a wallet balance is guarded by a version column. The update either succeeds and bumps the version or touches zero rows, and the losing transaction rolls back entirely. A busy merchant wallet therefore never queues every writer behind a pessimistic lock, and a waiting writer holds no lock at all.
+
+### Why not a distributed lock
+
+A Redis or ZooKeeper lock adds a network hop and a new failure mode, where the lock service being down makes wallets unusable, to solve something the database already does atomically.
+
+### An append-only ledger
+
+Ledger entries cannot be changed. The entity has no setters, and the rule is also enforced in the database, so the application and the data layer protect it independently.
+
+### Retries tuned by experiment
+
+Contention on a single wallet row produces real PostgreSQL deadlocks, not only version mismatches. Both failure types are retried through their common Spring superclass. The limit of 30 attempts with exponential backoff from 100 ms to 2 s and random jitter was tuned by running many concurrent writers against one row. Limits of 5, 8, 10 and 20 each proved too low at some concurrency level.
+
+### Transactional outbox
+
+The event is written in the same transaction as the money movement, and a separate poller publishes it. Either both happen or neither does, with no dual-write gap between the database and Kafka.
+
+## Testing
+
+Unit tests cover ledger arithmetic, JWT handling, the idempotency state machine and rule rejections such as frozen wallets, currency mismatches and over-refunds.
+
+Integration tests use Testcontainers with real PostgreSQL, Kafka and Redis. One runs the full credit, transfer and refund lifecycle and proves that replaying an idempotency key does not apply a request twice. Another starts several threads behind a latch against a wallet funded for fewer transfers than attempted, and asserts that exactly the affordable number succeed.
+
+## Operations
+
+Docker Compose for local runs, Kubernetes manifests with an nginx ingress and cert-manager, and Prometheus and Grafana dashboards for request rate by endpoint and status, p95 latency, JVM heap, connection pool use, 5xx rate and Kafka producer throughput.
+
+## Not done yet
+
+The repository has no measured throughput or latency baseline. It lists load testing with k6 or Gatling, a change-data-capture outbox with Debezium, multi-currency conversion and distributed tracing as future work.
+
+## Tech stack
+
+- **Language and framework**: Java 21, Spring Boot 3
+- **Data**: PostgreSQL, Redis
+- **Messaging**: Apache Kafka
+- **Deploy and observe**: Docker, Kubernetes, Prometheus, Grafana

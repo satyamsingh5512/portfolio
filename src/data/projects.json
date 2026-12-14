@@ -1,18 +1,218 @@
 [
   {
     "id": "1",
-    "title": "Formlytics",
-    "description": "Google Forms–style form builder with a minimal black-and-white design. Features drag-and-drop form creation, quiz builder, response analytics with Recharts, NextAuth.js authentication, and Prisma ORM with MongoDB for scalable data storage",
-    "image": "https://res.cloudinary.com/dnuxivxnu/image/upload/v1771769873/portfolio/project/formlytics.png",
-    "link": "https://formlyticx.vercel.app/",
-    "live": "https://formlyticx.vercel.app/",
-    "technologies": ["Next.js", "TypeScript", "MongoDB", "React", "Vercel"],
+    "title": "Real-Time Notification System",
+    "description": "Multi-channel notification platform on Kafka. Idempotent consumers, per-user preferences and quiet hours, a strategy-pattern dispatcher for email, SMS, push and WebSocket, retry topics with a dead-letter queue, and Redis pub/sub fan-out across Kubernetes pods",
+    "image": "/project/notification-system-cover.webp",
+    "link": "https://github.com/satyamsingh5512/Real-Time-Notification-System",
+    "github": "https://github.com/satyamsingh5512/Real-Time-Notification-System",
+    "technologies": [
+      "Java",
+      "Spring Boot",
+      "Kafka",
+      "PostgreSQL",
+      "Redis",
+      "Kubernetes"
+    ],
     "isWorking": true,
-    "projectDetailsPageSlug": "/projects/formlytics",
-    "createdAt": "2024-01-01T00:00:00.000Z"
+    "featured": true,
+    "projectDetailsPageSlug": "/projects/real-time-notification-system",
+    "createdAt": "2026-12-01T00:00:00.000Z"
   },
   {
     "id": "2",
+    "title": "WebIntel AI",
+    "description": "Distributed web intelligence platform. Celery schedules Scrapy and Playwright crawls, Kafka carries raw HTML to extraction workers, and results land in PostgreSQL, Elasticsearch, Neo4j and MinIO, with a React operations console on a FastAPI + GraphQL API",
+    "image": "/project/webintel-cover.webp",
+    "link": "https://github.com/satyamsingh5512/WebIntel-AI",
+    "github": "https://github.com/satyamsingh5512/WebIntel-AI",
+    "technologies": [
+      "Python",
+      "FastAPI",
+      "Kafka",
+      "PostgreSQL",
+      "Elasticsearch",
+      "React"
+    ],
+    "isWorking": true,
+    "featured": true,
+    "projectDetailsPageSlug": "/projects/webintel-ai",
+    "createdAt": "2026-11-30T00:00:00.000Z"
+  },
+  {
+    "id": "3",
+    "title": "loose.ai",
+    "description": "SaaS for making real code changes to an organisation's repositories through chat with a live preview. An AI agent runs in an isolated cloud sandbox, with Simple and Pro modes, bring-your-own-key, a TypeScript SDK, a CLI and a GitHub Action",
+    "image": "/project/loose-ai-cover.webp",
+    "link": "https://github.com/satyamsingh5512/Loose.ai",
+    "github": "https://github.com/satyamsingh5512/Loose.ai",
+    "technologies": [
+      "TypeScript",
+      "React",
+      "Node.js",
+      "PostgreSQL",
+      "Redis",
+      "Prisma"
+    ],
+    "isWorking": false,
+    "featured": true,
+    "projectDetailsPageSlug": "/projects/loose-ai",
+    "createdAt": "2026-11-29T00:00:00.000Z"
+  },
+  {
+    "id": "4",
+    "title": "RefundGuard",
+    "description": "AI support agent that proposes refunds and never moves money itself. A LangGraph agent reads payment records over MCP, policy rules gate every proposal, a human approves risky ones, and a Temporal workflow executes the refund exactly once, even through worker crashes",
+    "image": "/project/refundguard-cover.webp",
+    "link": "https://github.com/satyamsingh5512/Refund-Guard",
+    "github": "https://github.com/satyamsingh5512/Refund-Guard",
+    "technologies": [
+      "Java",
+      "Python",
+      "PostgreSQL",
+      "Docker"
+    ],
+    "isWorking": true,
+    "featured": true,
+    "projectDetailsPageSlug": "/projects/refundguard",
+    "createdAt": "2026-11-28T00:00:00.000Z"
+  },
+  {
+    "id": "5",
+    "title": "WalletSys",
+    "description": "Digital wallet backend built around an immutable double-entry ledger. Optimistic locking prevents double spends, a transactional outbox publishes events to Kafka reliably, and an idempotency protocol makes client retries safe",
+    "image": "/project/walletsys-cover.webp",
+    "link": "https://github.com/satyamsingh5512/Ledger-Digital-Wallet",
+    "github": "https://github.com/satyamsingh5512/Ledger-Digital-Wallet",
+    "technologies": [
+      "Java",
+      "Spring Boot",
+      "PostgreSQL",
+      "Redis",
+      "Kafka",
+      "Kubernetes"
+    ],
+    "isWorking": true,
+    "featured": false,
+    "projectDetailsPageSlug": "/projects/walletsys",
+    "createdAt": "2026-11-27T00:00:00.000Z"
+  },
+  {
+    "id": "6",
+    "title": "Tenant SaaS Backend",
+    "description": "Multi-tenant SaaS API in Go with tenant isolation enforced by PostgreSQL row-level security. Database-driven RBAC, rotating refresh tokens with theft detection, invitations, API keys, plan quotas and an audit log",
+    "image": "/project/tenant-saas-backend-cover.webp",
+    "link": "https://github.com/satyamsingh5512/Saas-Backend",
+    "github": "https://github.com/satyamsingh5512/Saas-Backend",
+    "technologies": [
+      "Go",
+      "PostgreSQL",
+      "Docker"
+    ],
+    "isWorking": true,
+    "featured": false,
+    "projectDetailsPageSlug": "/projects/tenant-saas-backend",
+    "createdAt": "2026-11-26T00:00:00.000Z"
+  },
+  {
+    "id": "7",
+    "title": "PayStream",
+    "description": "Event-driven payments platform of nine services. Saga orchestration with compensating transactions, CQRS, transactional outbox, a rule-based fraud service, an immutable double-entry ledger and live WebSocket notifications, with Prometheus and Grafana",
+    "image": "/project/paystream-cover.webp",
+    "link": "https://github.com/satyamsingh5512/paystream",
+    "github": "https://github.com/satyamsingh5512/paystream",
+    "technologies": [
+      "Java",
+      "Spring Boot",
+      "Kafka",
+      "PostgreSQL",
+      "Redis",
+      "React"
+    ],
+    "isWorking": true,
+    "featured": false,
+    "projectDetailsPageSlug": "/projects/paystream",
+    "createdAt": "2026-11-25T00:00:00.000Z"
+  },
+  {
+    "id": "8",
+    "title": "NLPForge",
+    "description": "API-first NLP microservice. spaCy pipeline for entities and keywords, sentence embeddings and similarity, Gemini-backed summaries, and a Redis cache that holds p95 under 20 ms, with 94% test coverage",
+    "image": "/project/nlpforge-cover.webp",
+    "link": "https://github.com/satyamsingh5512/NLP-Forge",
+    "github": "https://github.com/satyamsingh5512/NLP-Forge",
+    "technologies": [
+      "Python",
+      "FastAPI",
+      "Redis",
+      "Docker"
+    ],
+    "isWorking": true,
+    "featured": false,
+    "projectDetailsPageSlug": "/projects/nlpforge",
+    "createdAt": "2026-11-24T00:00:00.000Z"
+  },
+  {
+    "id": "9",
+    "title": "Jagah",
+    "description": "Jagah (Hindi for \"space\") is an ephemeral AWS S3 explorer that runs entirely in the browser with no backend. Credentials live only in memory, files download through short-lived presigned URLs, and the UI ships a light and dark mode",
+    "image": "https://res.cloudinary.com/dnuxivxnu/image/upload/v1778788034/portfolio/projects/tdvfdyet79onjgeka9az.jpg",
+    "link": "https://jagah.satym.in/",
+    "github": "https://github.com/satyamsingh5512/jagah-s3",
+    "live": "https://jagah.satym.in/",
+    "technologies": [
+      "React",
+      "TypeScript",
+      "AWS",
+      "CSS"
+    ],
+    "isWorking": true,
+    "featured": false,
+    "projectDetailsPageSlug": "/projects/jagah",
+    "createdAt": "2026-11-23T00:00:00.000Z"
+  },
+  {
+    "id": "10",
+    "title": "ClickRank",
+    "description": "Learning-to-rank search platform. Redis serves candidates, an XGBoost model on ONNX re-ranks them behind a circuit breaker, and click events stream through Kafka back into the feature store. Latency figures are design targets, not measurements",
+    "image": "/project/clickrank-cover.webp",
+    "link": "https://github.com/satyamsingh5512/clickRank",
+    "github": "https://github.com/satyamsingh5512/clickRank",
+    "technologies": [
+      "Java",
+      "Spring Boot",
+      "Python",
+      "FastAPI",
+      "Kafka",
+      "Redis"
+    ],
+    "isWorking": false,
+    "featured": false,
+    "projectDetailsPageSlug": "/projects/clickrank",
+    "createdAt": "2026-11-22T00:00:00.000Z"
+  },
+  {
+    "id": "11",
+    "title": "StudyBuddy",
+    "description": "Study planner for JEE, NEET and UPSC aspirants with timed daily plans, focus tracking and an Android app that blocks Shorts. Go + MongoDB API load-tested at ~610 req/s (200 concurrent, no-DB route) and ~100 req/s on MongoDB reads",
+    "image": "https://res.cloudinary.com/dnuxivxnu/image/upload/v1771770081/portfolio/project/study-buddy.jpg",
+    "link": "https://sbd.satym.in",
+    "github": "https://github.com/satyamsingh5512/studybuddy",
+    "live": "https://sbd.satym.in",
+    "technologies": [
+      "Next.js",
+      "TypeScript",
+      "Go",
+      "MongoDB",
+      "Vercel"
+    ],
+    "isWorking": true,
+    "featured": false,
+    "projectDetailsPageSlug": "/projects/studybuddy",
+    "createdAt": "2026-11-21T00:00:00.000Z"
+  },
+  {
+    "id": "12",
     "title": "VARDAx",
     "description": "Next-generation ML-powered Web Application Firewall that detects zero-day attacks using behavioral analysis and ensemble learning models (Isolation Forest, Autoencoders, BERT). Features real-time threat visualization and explainable AI decisions.",
     "image": "https://res.cloudinary.com/dnuxivxnu/image/upload/v1771770043/portfolio/project/vardax.jpg",
@@ -26,11 +226,111 @@
       "Docker"
     ],
     "isWorking": false,
+    "featured": false,
     "projectDetailsPageSlug": "/projects/vardax",
-    "createdAt": "2024-02-01T00:00:00.000Z"
+    "createdAt": "2026-11-20T00:00:00.000Z"
   },
   {
-    "id": "3",
+    "id": "13",
+    "title": "RetroPaste",
+    "description": "Terminal-themed pastebin with CRT effects, phosphor glow, and 8-bit sounds. Features AI-powered code analysis for security vulnerabilities and best practices, ephemeral pastes with view limits, auto language detection, and JWT authentication",
+    "image": "https://res.cloudinary.com/dnuxivxnu/image/upload/v1771770069/portfolio/project/retro-paste.jpg",
+    "link": "https://retropaste.vercel.app/",
+    "github": "https://github.com/satyamsingh5512/retropaste",
+    "live": "https://retropaste.vercel.app/",
+    "technologies": [
+      "Next.js",
+      "TypeScript",
+      "React",
+      "MongoDB",
+      "Vercel"
+    ],
+    "isWorking": true,
+    "featured": false,
+    "projectDetailsPageSlug": "/projects/retropaste",
+    "createdAt": "2026-11-19T00:00:00.000Z"
+  },
+  {
+    "id": "14",
+    "title": "Spotify Now Playing",
+    "description": "Glassmorphic Spotify widget with real-time \"Now Playing\" display. Features SWR-based polling, Framer Motion animations, rotating album art, and macOS-inspired design. Integrates Spotify Web API with secure OAuth token handling",
+    "image": "https://res.cloudinary.com/dnuxivxnu/image/upload/v1771770051/portfolio/project/spotify-client.jpg",
+    "link": "https://spotify-now-client.vercel.app/",
+    "github": "https://github.com/satyamsingh5512/spotify-now-client",
+    "live": "https://spotify-now-client.vercel.app/",
+    "technologies": [
+      "Next.js",
+      "TypeScript",
+      "React",
+      "Spotify API",
+      "Vercel"
+    ],
+    "isWorking": true,
+    "featured": false,
+    "projectDetailsPageSlug": "/projects/spotify-now-playing",
+    "createdAt": "2026-11-18T00:00:00.000Z"
+  },
+  {
+    "id": "15",
+    "title": "CroxShare",
+    "description": "P2P file sharing with WebRTC direct transfers, browser-native compression (85% savings on JSON), clipboard paste support, and real-time transfer analytics. Features pause/resume, sound effects, and Apple-inspired glassmorphic UI",
+    "image": "https://res.cloudinary.com/dnuxivxnu/image/upload/v1771770077/portfolio/project/crosx-share.jpg",
+    "link": "https://croxshare.vercel.app/",
+    "github": "https://github.com/satyamsingh5512/croxshare",
+    "live": "https://croxshare.vercel.app/",
+    "technologies": [
+      "Next.js",
+      "TypeScript",
+      "React",
+      "WebRTC",
+      "Vercel"
+    ],
+    "isWorking": true,
+    "featured": false,
+    "projectDetailsPageSlug": "/projects/croxshare",
+    "createdAt": "2026-11-17T00:00:00.000Z"
+  },
+  {
+    "id": "16",
+    "title": "Quizo",
+    "description": "Real-time quiz platform with anti-cheat mechanisms including tab-switch detection and copy-paste blocking. Features live leaderboards, timed sessions, admin dashboard for quiz management, and WebSocket-based score updates serving 150+ concurrent users",
+    "image": "https://res.cloudinary.com/dnuxivxnu/image/upload/v1771770060/portfolio/project/quizo.jpg",
+    "link": "https://quizo.live",
+    "github": "https://github.com/satyamsingh5512/quizo",
+    "live": "https://quizo.live",
+    "technologies": [
+      "React",
+      "Node.js",
+      "Express.js",
+      "MongoDB",
+      "Vercel"
+    ],
+    "isWorking": true,
+    "featured": false,
+    "projectDetailsPageSlug": "/projects/quizo",
+    "createdAt": "2026-11-16T00:00:00.000Z"
+  },
+  {
+    "id": "17",
+    "title": "Formlytics",
+    "description": "Google Forms–style form builder with a minimal black-and-white design. Features drag-and-drop form creation, quiz builder, response analytics with Recharts, NextAuth.js authentication, and Prisma ORM with MongoDB for scalable data storage",
+    "image": "https://res.cloudinary.com/dnuxivxnu/image/upload/v1771769873/portfolio/project/formlytics.png",
+    "link": "https://formlyticx.vercel.app/",
+    "live": "https://formlyticx.vercel.app/",
+    "technologies": [
+      "Next.js",
+      "TypeScript",
+      "MongoDB",
+      "React",
+      "Vercel"
+    ],
+    "isWorking": true,
+    "featured": false,
+    "projectDetailsPageSlug": "/projects/formlytics",
+    "createdAt": "2026-11-15T00:00:00.000Z"
+  },
+  {
+    "id": "18",
     "title": "Ubuntu Clipboard Manager",
     "description": "A Linux-native clipboard management application with real-time clipboard tracking, persistent history, global shortcuts, system tray integration, and privacy-first local storage, built using Electron, React, and SQLite",
     "image": "https://res.cloudinary.com/dnuxivxnu/image/upload/v1771770046/portfolio/project/paste-bin.jpg",
@@ -43,89 +343,27 @@
       "Linux"
     ],
     "isWorking": false,
+    "featured": false,
     "projectDetailsPageSlug": "/projects/ubuntu-clipboard-manager",
-    "createdAt": "2024-03-01T00:00:00.000Z"
+    "createdAt": "2026-11-14T00:00:00.000Z"
   },
   {
-    "id": "4",
-    "title": "RetroPaste",
-    "description": "Terminal-themed pastebin with CRT effects, phosphor glow, and 8-bit sounds. Features AI-powered code analysis for security vulnerabilities and best practices, ephemeral pastes with view limits, auto language detection, and JWT authentication",
-    "image": "https://res.cloudinary.com/dnuxivxnu/image/upload/v1771770069/portfolio/project/retro-paste.jpg",
-    "link": "https://retropaste.vercel.app/",
-    "github": "https://github.com/satyamsingh5512/retropaste",
-    "live": "https://retropaste.vercel.app/",
-    "technologies": ["Next.js", "TypeScript", "React", "MongoDB", "Vercel"],
-    "isWorking": true,
-    "projectDetailsPageSlug": "/projects/retropaste",
-    "createdAt": "2024-04-01T00:00:00.000Z"
-  },
-  {
-    "id": "5",
-    "title": "StudyBuddy",
-    "description": "Full-stack study companion with smart task management, Pomodoro timer with session tracking, study analytics dashboard, real-time chat, and friend system. Deployed with Docker, PostgreSQL via Supabase, and CI/CD workflows",
-    "image": "https://res.cloudinary.com/dnuxivxnu/image/upload/v1771770081/portfolio/project/study-buddy.jpg",
-    "link": "https://sbd.satym.in",
-    "github": "https://github.com/satyamsingh5512/studybuddy",
-    "live": "https://sbd.satym.in",
-    "technologies": [
-      "React",
-      "TypeScript",
-      "Express.js",
-      "PostgreSQL",
-      "Vercel"
-    ],
-    "isWorking": true,
-    "projectDetailsPageSlug": "/projects/studybuddy",
-    "createdAt": "2024-05-01T00:00:00.000Z"
-  },
-  {
-    "id": "6",
-    "title": "CroxShare",
-    "description": "P2P file sharing with WebRTC direct transfers, browser-native compression (85% savings on JSON), clipboard paste support, and real-time transfer analytics. Features pause/resume, sound effects, and Apple-inspired glassmorphic UI",
-    "image": "https://res.cloudinary.com/dnuxivxnu/image/upload/v1771770077/portfolio/project/crosx-share.jpg",
-    "link": "https://croxshare.vercel.app/",
-    "github": "https://github.com/satyamsingh5512/croxshare",
-    "live": "https://croxshare.vercel.app/",
-    "technologies": ["Next.js", "TypeScript", "React", "WebRTC", "Vercel"],
-    "isWorking": true,
-    "projectDetailsPageSlug": "/projects/croxshare",
-    "createdAt": "2024-06-01T00:00:00.000Z"
-  },
-  {
-    "id": "7",
-    "title": "Spotify Now Playing",
-    "description": "Glassmorphic Spotify widget with real-time \"Now Playing\" display. Features SWR-based polling, Framer Motion animations, rotating album art, and macOS-inspired design. Integrates Spotify Web API with secure OAuth token handling",
-    "image": "https://res.cloudinary.com/dnuxivxnu/image/upload/v1771770051/portfolio/project/spotify-client.jpg",
-    "link": "https://spotify-now-client.vercel.app/",
-    "github": "https://github.com/satyamsingh5512/spotify-now-client",
-    "live": "https://spotify-now-client.vercel.app/",
-    "technologies": ["Next.js", "TypeScript", "React", "Spotify API", "Vercel"],
-    "isWorking": true,
-    "projectDetailsPageSlug": "/projects/spotify-now-playing",
-    "createdAt": "2024-07-01T00:00:00.000Z"
-  },
-  {
-    "id": "8",
+    "id": "19",
     "title": "Ride-Hailing Backend",
     "description": "Scalable ride-hailing microservices with geospatial driver matching using PostGIS, dynamic surge pricing algorithm, event-driven architecture with Kafka for real-time updates, Redis caching, and JWT authentication",
     "image": "https://res.cloudinary.com/dnuxivxnu/image/upload/v1771770096/portfolio/project/ride-handlin-back.jpg",
     "link": "https://github.com/satyamsinghpx/ride-hailing-backend",
     "github": "https://github.com/satyamsinghpx/ride-hailing-backend",
-    "technologies": ["Spring Boot", "PostgreSQL", "Redis", "Kafka", "Docker"],
+    "technologies": [
+      "Spring Boot",
+      "PostgreSQL",
+      "Redis",
+      "Kafka",
+      "Docker"
+    ],
     "isWorking": true,
+    "featured": false,
     "projectDetailsPageSlug": "/projects/ride-hailing-backend",
-    "createdAt": "2024-08-01T00:00:00.000Z"
-  },
-  {
-    "id": "9",
-    "title": "Quizo",
-    "description": "Real-time quiz platform with anti-cheat mechanisms including tab-switch detection and copy-paste blocking. Features live leaderboards, timed sessions, admin dashboard for quiz management, and WebSocket-based score updates serving 150+ concurrent users",
-    "image": "https://res.cloudinary.com/dnuxivxnu/image/upload/v1771770060/portfolio/project/quizo.jpg",
-    "link": "https://quizo.live",
-    "live": "https://quizo.live",
-    "technologies": ["React.js", "Node.js", "Express.js", "MongoDB", "Vercel"],
-    "isWorking": true,
-    "projectDetailsPageSlug": "/projects/quizo-platform",
-    "createdAt": "2024-09-01T00:00:00.000Z"
+    "createdAt": "2026-11-13T00:00:00.000Z"
   }
 ]

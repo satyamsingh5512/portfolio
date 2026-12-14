@@ -1,0 +1,71 @@
+---
+title: "loose.ai"
+description: "SaaS for making real code changes to an organisation's repositories through chat with a live preview. An AI agent runs in an isolated cloud sandbox, with Simple and Pro modes, bring-your-own-key, a TypeScript SDK, a CLI and a GitHub Action."
+image: "/project/loose-ai-cover.webp"
+technologies:
+  - "TypeScript"
+  - "React"
+  - "Node.js"
+  - "Express.js"
+  - "PostgreSQL"
+  - "Prisma"
+  - "Redis"
+  - "Bun"
+github: "https://github.com/satyamsingh5512/Loose.ai"
+live: ""
+timeline: "Oct 2026"
+role: "Solo developer · Full stack"
+status: "in-progress"
+featured: true
+isPublished: true
+challenges:
+  - "An AI agent that edits code has to run somewhere it cannot harm anything: every session gets an isolated sandbox."
+  - "Non-technical users and developers need very different views of the same agent run."
+  - "Provider API keys are the user's, so they must be validated live and stored encrypted."
+learnings:
+  - "A shared package of Zod schemas, error codes and WebSocket contracts keeps the server, web app, SDK and runner in sync."
+  - "A deterministic mock runner makes end-to-end tests reliable without paying for model calls."
+---
+
+## Overview
+
+loose.ai lets people change a real codebase by chatting with an AI agent and watching a live preview, while the agent works inside an isolated cloud sandbox. Users bring their own model API key.
+
+There are two ways to use it:
+
+- **Simple Mode** for non-technical contributors: plain English, a live preview, no code on screen.
+- **Pro Mode** for developers: diffs, tool calls, a terminal, plan mode and checkpoints.
+
+## Monorepo layout
+
+| Package | Role |
+| --- | --- |
+| `apps/server` | Express 5 REST API, Prisma 6 on PostgreSQL, Redis for rate limits and idempotency |
+| `apps/web` | React 18, Vite 7 and Tailwind 4 single-page app |
+| `packages/shared` | Error catalog, response envelopes, enums, Zod DTOs, WebSocket and runner contracts |
+| `packages/runner` | The in-sandbox agent runner built on the Claude Agent SDK, with a deterministic mock mode |
+| `packages/sdk` | TypeScript client for runs, server-sent events, projects, sessions and webhooks |
+| `packages/cli` | The `loose` command-line client |
+| `packages/github-action` | A bundled GitHub Action to trigger runs from CI |
+| `templates/base` | Sandbox base template and service install steps |
+
+## What is built
+
+- **Accounts and orgs**: Google and GitHub sign-in, sessions with CSRF protection, organisations, members, invites, policies and an audit log.
+- **Keys**: bring-your-own Anthropic keys, validated live and envelope-encrypted, plus personal API tokens with scopes.
+- **Repositories**: GitHub repository listing, inbound webhooks, project CRUD and per-project memory.
+- **Templates**: a setup wizard, template builds with blue/green swaps, streaming build logs and smoke tests.
+- **Sessions**: preflight checks (key, budgets, concurrency), sandbox provisioning with live progress, work-in-progress snapshots, idle and maximum-duration handling, recovery and cleanup.
+- **Chat and agent**: a WebSocket gateway with replay from the last event, an agent orchestrator with approvals, budgets and post-turn guardrails that can auto-revert, and a session screen with chat, preview and Pro tabs for diffs, files, terminal and timeline.
+- **Automation**: Slack commands, GitHub label and comment triggers, and Linear and Jira triggers, each credentialed per trigger so one tenant can never fire another's.
+
+## Honest status
+
+The repository documents what is not finished. Load tests at the target scale of 500 concurrent WebSocket rooms and 100 concurrent sessions are prepared but not yet run. No service-level objective has been measured against real traffic, and an external penetration test is still ahead. Eleven product error codes are reserved for capabilities that do not exist yet.
+
+## Tech stack
+
+- **Server**: Express 5, Prisma 6, PostgreSQL, Redis
+- **Web**: React 18, Vite 7, Tailwind 4
+- **Agent**: Claude Agent SDK in an e2b sandbox
+- **Tooling**: Bun, Turborepo, MSW for mocked external HTTP in tests

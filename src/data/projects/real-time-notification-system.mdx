@@ -1,0 +1,96 @@
+---
+title: "Real-Time Notification System"
+description: "Multi-channel notification platform on Kafka. Idempotent consumers, per-user preferences and quiet hours, a strategy-pattern dispatcher for email, SMS, push and WebSocket, retry topics with a dead-letter queue, and Redis pub/sub fan-out across Kubernetes pods."
+image: "/project/notification-system-cover.webp"
+technologies:
+  - "Java"
+  - "Spring Boot"
+  - "Kafka"
+  - "PostgreSQL"
+  - "Redis"
+  - "Kubernetes"
+  - "Docker"
+  - "Prometheus"
+  - "Grafana"
+github: "https://github.com/satyamsingh5512/Real-Time-Notification-System"
+live: ""
+timeline: "Jul 2026"
+role: "Solo developer · Backend"
+status: "completed"
+featured: true
+isPublished: true
+challenges:
+  - "A WebSocket user is connected to one pod, but the event is consumed by another."
+  - "Kafka can deliver the same event twice, and a duplicate must never become a duplicate SMS."
+  - "An outage at an email or SMS provider must delay delivery, not lose it."
+learnings:
+  - "Enforcing Clean Architecture with a multi-module Gradle build makes a wrong dependency a compile error."
+  - "Time-bucketed retry topics bound how long a consumer can be blocked by a failing provider."
+  - "Idempotency keys belong at the consumer, not in the producer's good intentions."
+---
+
+## Overview
+
+Instead of every microservice writing its own email, SMS and push code, services publish a domain event such as `OrderPlaced` and move on. This platform consumes the event, checks what the user has opted into, renders a template and delivers it through the right channel.
+
+It covers Email, SMS, Firebase push, WebSocket and in-app inbox delivery, and it is modelled on the notification systems large consumer products run.
+
+## Architecture
+
+The code follows Clean Architecture (hexagonal) with five modules, and dependencies point only toward the domain. JPA annotations and Kafka code cannot leak into business logic because the Gradle module graph does not allow the import.
+
+```text
+Upstream services ──► Kafka events.* topics
+                          │
+                  Idempotent consumers
+                          │
+          Preferences + quiet hours check
+                          │
+              Strategy-pattern dispatcher
+        ┌──────────┬───────────┬────────────┬─────────────┐
+   AWS SES     Twilio      Firebase FCM   Redis pub/sub → WebSocket
+```
+
+## How a notification travels
+
+1. A microservice publishes an event to Kafka.
+2. A consumer computes an idempotency key, so a duplicate Kafka delivery is dropped.
+3. The user's preferences are loaded. Opted-out channels and quiet hours are respected.
+4. The dispatcher picks a provider through the strategy pattern (`SesEmailProvider`, `TwilioSmsProvider` and so on).
+5. For WebSocket delivery, the message goes to a Redis pub/sub topic. The pod that holds that user's connection pushes it, so no sticky sessions are needed.
+6. If a provider is down, the message moves to a retry topic and backs off before another attempt.
+
+## Reliability
+
+| Mechanism | What it does |
+| --- | --- |
+| Retry topics | `notification.retry-30s`, `-5m` and `-30m` bound the worst-case wait of a consumer |
+| Backoff | Exponential with full jitter |
+| Dead-letter queue | `notification.dlq` counts failures by reason and fires a Slack or PagerDuty compatible webhook |
+| Poison pills | Malformed payloads are quarantined to `events.poison-pill` with per-topic counters |
+| Scheduled delivery | A delayed-notification poller handles scheduled sends |
+
+## Observability and operations
+
+- Prometheus metrics for dispatches by channel, event type and status, plus delivery latency per channel.
+- Health endpoints for liveness and readiness, and Actuator metrics.
+- Kubernetes manifests with a Horizontal Pod Autoscaler (3 to 15 pods), a PodDisruptionBudget and rolling updates.
+- Docker Compose for a full local stack, with a log-only mode that needs no cloud credentials.
+- k6 for load-testing the REST read path.
+
+## API surface
+
+JWT authentication with role-based access control. The versioned API covers an inbox (list, unread count, mark read or unread, delete), per-event preferences (channel, quiet hours, frequency caps, digest), admin tools (stats, broadcast, delivery metrics, templates) and a WebSocket endpoint for server-to-client push. Swagger UI documents all of it.
+
+## Testing
+
+94 tests: web-layer slices, use-case unit tests, and Testcontainers-backed flows against real PostgreSQL, Kafka and Redis.
+
+## Tech stack
+
+- **Language and framework**: Java 21 (virtual threads, records), Spring Boot 3
+- **Messaging**: Apache Kafka
+- **Data**: PostgreSQL (JSONB event payloads), Redis (cache and pub/sub)
+- **Providers**: AWS SES, Twilio, Firebase Cloud Messaging
+- **Build and deploy**: Gradle Kotlin DSL multi-module, Docker, Kubernetes
+- **Observability**: Prometheus, Grafana

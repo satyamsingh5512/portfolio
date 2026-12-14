@@ -1,65 +1,80 @@
 ---
 title: "StudyBuddy"
-description: "Full-stack study companion with smart task management, Pomodoro timer with session tracking, study analytics dashboard, real-time chat, and friend system"
-image: "/project/study-buddy.png"
+description: "Study planner for JEE, NEET and UPSC aspirants. It builds each day's plan inside your free hours, times your focus sessions, and on Android closes the Shorts feed while you work. Go and MongoDB API, load-tested."
+image: "https://res.cloudinary.com/dnuxivxnu/image/upload/v1771770081/portfolio/project/study-buddy.jpg"
 technologies:
-  - "React"
+  - "Next.js"
   - "TypeScript"
-  - "Express.js"
-  - "PostgreSQL"
-  - "Socket.io"
-  - "Supabase"
+  - "Go"
+  - "MongoDB"
+  - "Redis"
+  - "Kotlin"
   - "Docker"
 github: "https://github.com/satyamsingh5512/studybuddy"
 live: "https://sbd.satym.in"
-timeline: "2024"
-role: "Full Stack Developer"
+timeline: "Mar 2026"
+role: "Solo developer · Full stack and Android"
 status: "completed"
-featured: true
+featured: false
 isPublished: true
+preview:
+  src: "/project/studybuddy-screen.webp"
+  url: "https://sbd.satym.in"
+  width: 1280
+  height: 2844
+challenges:
+  - "A browser cannot block a short-video feed, so the Android app needs native code with an accessibility service."
+  - "Plans must fit around busy blocks such as college and coaching, not ignore them."
+  - "Concurrent edits to goals and sub-goals must not leave stale rows visible in reports."
+learnings:
+  - "Reports built only from logged sessions stay honest, because they cannot overstate hours studied."
+  - "A Go API proxied behind the web app keeps the session cookie first-party."
 ---
 
 ## Overview
 
-StudyBuddy is a production-oriented student collaboration and productivity platform that unifies focused study, real-time communication, and progress tracking into a single ecosystem.
+StudyBuddy is a study planner for students preparing for JEE, NEET, UPSC and similar exams. It builds each day's plan inside the hours you are free, times your study, and on Android closes the Shorts feed while you work. It is free to use, with no subscriptions or in-app purchases.
 
-The platform enables students to plan tasks, track study sessions, communicate in real time, and analyze productivity patterns, while fostering consistency through gamification and leaderboards.
+## What it does
 
-## Architecture
+### Plans that fit your day
 
-Built with scalability and performance in mind, StudyBuddy follows modern full-stack architecture principles, ensuring low latency, efficient state management, and reliable real-time updates.
+You mark when you are free and when you are busy, then describe what you want to study in plain words. StudyBuddy turns that into timed blocks and places them only inside your free hours. The Schedule page shows the day as an agenda with what is happening now, what comes next and the free time between blocks. You can change a block's time, tick blocks off, or replan the day and keep the earlier version.
 
-The system is designed to run efficiently on free-tier infrastructure while remaining extensible for future mobile and AI integrations.
+### Focus sessions that count
 
-## Key Features
+The focus timer logs every session. The dashboard, reports and a 90-day "Days studied" grid are all built from those logs, so they show hours you actually studied. Points come from finished tasks and focus sessions, and the streak counts real days.
 
-### Real-time Communication
-- **Socket.io-powered messaging system** for instant communication between study partners
-- Live presence indicators and typing status
-- Group chat support for study groups
+### Android: a phone that stops pulling you away
 
-### AI-Assisted Productivity
-- **AI-assisted task generation** to help break down complex study goals
-- Smart scheduling suggestions based on study patterns
-- Automated progress tracking and insights
+The Android app adds what a browser cannot do.
 
-### Gamification & Analytics
-- **Gamification with leaderboards** to foster consistency and healthy competition
-- **Data-driven analytics layer** for tracking learning behavior
-- Study streaks and achievement badges
-- Weekly/monthly progress reports
+- **Shorts and Reels blocking**, all day or only during focus, with optional daily allowances. Ordinary videos and chats keep working.
+- **Scroll Guard**, a short pause before you keep scrolling a feed, with four strictness levels.
+- **Per-app limits and schedules**, **strict mode** with a cool-off period before protection can be switched off, and a **notification inbox** that holds alerts until a session ends while calls, alarms and reminders still come through.
+- Home-screen widgets, alarms with snooze, focus sounds, quiet-hours windows and a distraction-free launcher.
 
-### Study Tools
-- **Pomodoro timer** with session tracking and statistics
-- **Flexible form builder** for quizzes and feedback
-- Task management with priority levels and deadlines
-- Friend system for accountability partners
+Blocking uses Android's Accessibility service, and what it reads never leaves the phone.
 
-## Tech Stack
+### Everything else
 
-- **Frontend**: React, TypeScript, Tailwind CSS
-- **Backend**: Express.js, Node.js
-- **Database**: PostgreSQL via Supabase
-- **Real-time**: Socket.io
-- **Deployment**: Vercel, Docker
-- **CI/CD**: GitHub Actions
+Daily tasks with difficulty levels and overdue tracking, shared study rooms with a leaderboard, goals with a daily show-up streak, a journal for mistakes and things to redo, an AI Mentor for preparation questions, exam news, friends and direct messages, and day-by-day reports.
+
+## Backend performance
+
+The API is a Go (Fiber) service backed by MongoDB Atlas. I load-tested two endpoints to see where it holds up. Each figure is the average of 3 runs.
+
+| Endpoint | Concurrency | Avg throughput | p50 latency | p95 latency |
+| --- | --- | --- | --- | --- |
+| `/api/health/live` (no DB) | 200 | ~610 req/s (peak 831) | ~210–270 ms | ~450–490 ms |
+| `/api/faqs` (MongoDB read) | 100 | ~100 req/s | ~950 ms | ~1.2 s |
+
+The health endpoint never touches the database, so it shows the throughput of the HTTP layer alone. The FAQ endpoint includes a MongoDB read, and the drop between the two rows shows what the database round trip costs.
+
+## How it is built
+
+- **Web app**: Next.js, React, TypeScript, Tailwind CSS, TanStack Query, deployed on Vercel.
+- **API**: Go with Fiber, MongoDB Atlas, optional Redis, deployed on Render. The browser and the APK only talk to the web origin, and Next.js proxies the API calls.
+- **Android**: a Capacitor shell around the web app plus native Kotlin modules for blocking, widgets and alarms.
+- **AI and email**: OpenRouter or Groq for plans, Mentor and news, and Resend for sign-up and password codes.
+- **Integrity**: goals carry a version number, so stale writers are rejected, and permanent deletion leaves a hidden marker that every read excludes until cleanup finishes.

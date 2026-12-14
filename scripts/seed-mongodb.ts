@@ -100,6 +100,7 @@ interface RawProject {
   live?: string;
   technologies: string[];
   isWorking: boolean;
+  featured?: boolean;
 }
 
 interface RawAchievement {
@@ -141,7 +142,7 @@ const projectDocs = rawProjects.map((p, i) => ({
   live_url:
     p.live ?? (p.link && !p.link.startsWith("https://github") ? p.link : null),
   image: p.image ?? null,
-  featured: p.isWorking,
+  featured: p.featured ?? false,
   status: "completed" as const,
   start_date: null,
   end_date: null,

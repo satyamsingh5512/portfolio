@@ -1,35 +1,45 @@
 ---
-title: Jagah
-short_description: Jagah(means space in "Hindi") ,A highly secure, pure client-side application to manage AWS S3 buckets with zero backend. Built with a premium, responsive "B2B SaaS" UI aesthetic.
-technologies: ["React", "TypeScript", "AWS SDK v3", "Vanilla CSS"]
-github_url: https://github.com/satyamsingh5512/jagah-s3
-live_url: https://jagah.satym.in/
-image: https://res.cloudinary.com/dnuxivxnu/image/upload/v1778788034/portfolio/projects/tdvfdyet79onjgeka9az.jpg
+title: "Jagah"
+description: "Jagah (Hindi for space) is an ephemeral AWS S3 explorer that runs entirely in the browser with no backend. Credentials live only in memory, files download through short-lived presigned URLs, and the UI ships a light and dark mode."
+image: "https://res.cloudinary.com/dnuxivxnu/image/upload/v1778788034/portfolio/projects/tdvfdyet79onjgeka9az.jpg"
+technologies:
+  - "React"
+  - "TypeScript"
+  - "AWS"
+  - "CSS"
+github: "https://github.com/satyamsingh5512/jagah-s3"
+live: "https://jagah.satym.in/"
+timeline: "May 2026"
+role: "Solo developer · Frontend"
 status: "completed"
-category: WEB
+featured: false
+isPublished: true
+challenges:
+  - "With no backend, AWS credentials have to be handled safely inside the browser."
+  - "Downloads must be authenticated without exposing a long-lived link."
+learnings:
+  - "Keeping secrets in volatile memory makes closing the tab a complete sign-out."
+  - "The AWS SDK v3 runs fully client-side when the bucket's CORS allows it."
 ---
 
 ## Overview
 
-Jagah is an Ephemeral AWS S3 Explorer. A highly secure, pure client-side application to manage AWS S3 buckets with zero backend. Built with a premium, responsive "B2B SaaS" UI aesthetic.
-
-If you found this project helpful please give it a star on GitHub! It was made with the intention to view all the files you have stored in an S3 bucket easily. Its only motive is for developer preview.
+Jagah is a client-side tool for looking inside an S3 bucket. It was built to preview and manage the files in a bucket without standing up a service, and it is meant for developer use.
 
 ## Architecture
 
-Built with React and TypeScript, it uses the AWS SDK v3 for all interactions. It features a complete serverless architecture, functioning entirely within the browser client.
+Built with React and TypeScript, it calls AWS through the AWS SDK v3 directly from the browser. There is no server of its own, so there is nothing to host, patch or trust besides the page.
 
-## Key Features
+## Key features
 
-- **100% Ephemeral Security**: AWS credentials are kept strictly in volatile browser memory. Closing the tab instantly destroys access.
-- **Full Bucket Management**: Browse folders, upload, rename, and delete files directly from the UI.
-- **Secure Downloads**: Generates short-lived, authenticated presigned URLs on the fly for secure file downloads.
-- **Premium Aesthetic**: Features a bespoke, dual-mode UI with crisp micro-animations, refined layout systems, and a warm "skin-tone" light mode.
+- **Ephemeral security.** Credentials are kept only in volatile browser memory. Closing the tab destroys access.
+- **Bucket management.** Browse folders, upload, rename and delete files from the interface.
+- **Secure downloads.** Short-lived presigned URLs are generated on demand for each download.
+- **Interface.** A responsive layout with micro-animations and a dual-mode design, including a warm light theme.
 
-## Tech Stack
+## Tech stack
 
-### Core Stack
 - **Library**: React
 - **Language**: TypeScript
 - **Cloud SDK**: AWS SDK v3
-- **Styling**: Vanilla CSS
+- **Styling**: plain CSS
