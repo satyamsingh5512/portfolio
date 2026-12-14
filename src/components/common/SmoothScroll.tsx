@@ -30,10 +30,35 @@ export default function SmoothScroll({
       return;
     }
 
-    // Wait for the first real scroll so it never competes with page load.
-    const onScroll = () => setEnabled(true);
-    window.addEventListener("scroll", onScroll, { once: true, passive: true });
-    return () => window.removeEventListener("scroll", onScroll);
+    // Start during idle time after load. Waiting for the first scroll event
+    // meant the chunk download and the new scroll engine both started in the
+    // middle of the user's first scroll, which showed up as a stutter.
+    let cancelled = false;
+    let idleId: number | undefined;
+    let timeoutId: number | undefined;
+    const start = () => {
+      if (!cancelled) setEnabled(true);
+    };
+    const schedule = () => {
+      if (typeof window.requestIdleCallback === "function") {
+        idleId = window.requestIdleCallback(start, { timeout: 3000 });
+      } else {
+        timeoutId = window.setTimeout(start, 1500);
+      }
+    };
+
+    if (document.readyState === "complete") {
+      schedule();
+    } else {
+      window.addEventListener("load", schedule, { once: true });
+    }
+
+    return () => {
+      cancelled = true;
+      window.removeEventListener("load", schedule);
+      if (idleId !== undefined) window.cancelIdleCallback(idleId);
+      if (timeoutId !== undefined) window.clearTimeout(timeoutId);
+    };
   }, []);
 
   // Lenis is rendered as a sibling, never as a wrapper. Wrapping `children`

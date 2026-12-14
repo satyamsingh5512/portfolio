@@ -8,6 +8,8 @@ import React from "react";
 
 export const metadata: Metadata = generateMetadata("/work-experience");
 
+export const revalidate = 300;
+
 export default async function WorkExperiencePage() {
   const experiences = await getSiteExperiences();
 

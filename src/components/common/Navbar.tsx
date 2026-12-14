@@ -26,7 +26,7 @@ export default function Navbar() {
   return (
     <Container
       as="header"
-      className="sticky top-0 z-20 rounded-md py-4 backdrop-blur-sm"
+      className="sticky top-0 z-20 rounded-md py-4 backdrop-blur-sm [view-transition-name:site-header]"
     >
       <div className="flex items-center justify-between gap-2 px-2 sm:px-6">
         <div className="flex min-w-0 items-center gap-2 sm:gap-4">
@@ -34,7 +34,6 @@ export default function Navbar() {
             href="/"
             className="block shrink-0"
             aria-label="Satyam — home"
-            prefetch={false}
           >
             <div className="relative h-11 w-11 overflow-hidden rounded-md border border-gray-200 bg-blue-300 transition-all duration-300 ease-in-out hover:scale-95 sm:h-12 sm:w-12 dark:bg-yellow-300">
               <Image
@@ -61,7 +60,6 @@ export default function Navbar() {
                   key={item.label}
                   href={item.href}
                   aria-current={isActive ? "page" : undefined}
-                  prefetch={false}
                 >
                   {item.label}
                   {isActive && (
@@ -115,7 +113,6 @@ export default function Navbar() {
                       key={item.label}
                       href={item.href}
                       aria-current={isActive ? "page" : undefined}
-                      prefetch={false}
                       onClick={() => setMenuOpen(false)}
                       // Staggered entrance; see .mobile-menu-item in globals.css.
                       style={{ "--i": index } as React.CSSProperties}

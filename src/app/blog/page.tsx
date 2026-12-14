@@ -99,12 +99,18 @@ function BlogPageLoading() {
 }
 
 export default async function BlogPage() {
-  await connectToDatabase();
-
-  const docs = await BlogPostModel.find({ isPublished: true })
-    .select("-content -contentHTML")
-    .sort({ createdAt: -1 })
-    .lean<(IBlogPost & { createdAt: Date; updatedAt: Date })[]>();
+  // A database outage must not turn the whole page (or a deploy that
+  // prerenders it) into an error; show an empty list and retry on revalidate.
+  let docs: (IBlogPost & { createdAt: Date; updatedAt: Date })[] = [];
+  try {
+    await connectToDatabase();
+    docs = await BlogPostModel.find({ isPublished: true })
+      .select("-content -contentHTML")
+      .sort({ createdAt: -1 })
+      .lean<(IBlogPost & { createdAt: Date; updatedAt: Date })[]>();
+  } catch (error) {
+    console.error("Failed to load blog posts:", error);
+  }
 
   const allPosts = docs.map(toPostPreview);
 

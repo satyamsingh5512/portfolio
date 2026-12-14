@@ -77,11 +77,10 @@ export function middleware(request: NextRequest) {
 export const config = {
   matcher: [
     /*
-     * Match all request paths except for the ones starting with:
-     * - _next/static (static files)
-     * - _next/image (image optimization files)
-     * - favicon.ico (favicon file)
+     * Only run for page and API requests. Skipping anything with a file
+     * extension (images, fonts, scripts, the webp project covers) and Next.js
+     * internals means the middleware no longer runs once per asset.
      */
-    "/((?!_next/static|_next/image|favicon.ico).*)",
+    "/((?!_next/|favicon.ico|.*\\..*).*)",
   ],
 };

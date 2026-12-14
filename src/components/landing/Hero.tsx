@@ -130,7 +130,7 @@ export default async function Hero() {
           size="default"
           className="min-h-11 text-sm inset-shadow-indigo-500 sm:text-base"
         >
-          <Link href={contactUrl || "/contact"} prefetch={false}>
+          <Link href={contactUrl || "/contact"}>
             <Chat />
             Get in touch
           </Link>

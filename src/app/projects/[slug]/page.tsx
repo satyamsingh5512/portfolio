@@ -93,6 +93,8 @@ async function resolveCaseStudy(
   };
 }
 
+export const revalidate = 300;
+
 // Generate static paths for all project case studies
 export async function generateStaticParams() {
   const slugs = getProjectCaseStudySlugs();

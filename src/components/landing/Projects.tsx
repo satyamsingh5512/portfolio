@@ -47,7 +47,7 @@ export default async function Projects() {
       <FadeIn delay={0.2} direction="up" distance={10}>
         <div className="mt-6 flex justify-center sm:mt-8">
           <Button asChild variant="outline" className="min-h-11 text-sm">
-            <Link href="/projects" prefetch={false}>
+            <Link href="/projects">
               Show all projects
             </Link>
           </Button>

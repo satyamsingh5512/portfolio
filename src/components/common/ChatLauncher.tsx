@@ -23,7 +23,7 @@ export default function ChatLauncher({ ownerName }: { ownerName?: string }) {
       type="button"
       onClick={() => setOpened(true)}
       aria-label="Open the chat"
-      className="bg-primary text-primary-foreground fixed right-5 bottom-5 z-50 flex size-14 items-center justify-center rounded-full shadow-md transition-shadow hover:shadow-lg hover:shadow-black/30"
+      className="bg-primary text-primary-foreground fixed right-5 bottom-5 z-50 [view-transition-name:chat-launcher] flex size-14 items-center justify-center rounded-full shadow-md transition-shadow hover:shadow-lg hover:shadow-black/30"
     >
       <MessageCircle aria-hidden="true" className="size-6" />
     </button>

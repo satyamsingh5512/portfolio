@@ -123,7 +123,9 @@ const nextConfig: NextConfig = {
         hostname: "images-na.ssl-images-amazon.com",
       },
     ],
-    formats: ["image/avif", "image/webp"],
+    // WebP only. AVIF is several times slower to encode, and every first
+    // request for an image size pays that cost (a slow first open of /projects).
+    formats: ["image/webp"],
     minimumCacheTTL: 2678400,
   },
   compiler: {

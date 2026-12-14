@@ -49,7 +49,6 @@ export function BlogCard({ post }: BlogCardProps) {
             href={`/blog/${slug}`}
             tabIndex={-1}
             aria-hidden="true"
-            prefetch={false}
           >
             <Image
               src={imageSrc}
@@ -63,7 +62,7 @@ export function BlogCard({ post }: BlogCardProps) {
       </CardHeader>
       <CardContent className="px-3 sm:px-4 md:px-6">
         <div className="space-y-2 sm:space-y-3">
-          <Link href={`/blog/${slug}`} prefetch={false}>
+          <Link href={`/blog/${slug}`}>
             <h3 className="group-hover:text-primary line-clamp-2 text-sm leading-tight font-semibold sm:text-base md:text-lg lg:text-xl">
               {title}
             </h3>
@@ -112,7 +111,6 @@ export function BlogCard({ post }: BlogCardProps) {
             <Link
               href={`/blog/${slug}`}
               className="text-secondary flex min-h-11 items-center justify-end gap-1 text-[10px] whitespace-nowrap underline-offset-4 hover:underline sm:text-xs md:text-sm"
-              prefetch={false}
             >
               Read More<span className="sr-only"> about {title}</span>
               <ArrowRight

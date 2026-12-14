@@ -10,6 +10,9 @@ import Setup from "@/components/landing/Setup";
 import { getSiteSettings } from "@/lib/site-settings";
 import React from "react";
 
+// Self-heal after a build that could not reach the database.
+export const revalidate = 300;
+
 export default async function page() {
   // CTA is a client component, so its admin-managed content is passed down.
   const { cta, contact } = await getSiteSettings();
