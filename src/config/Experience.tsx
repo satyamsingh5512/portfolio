@@ -22,6 +22,7 @@ export const experiences: Experience[] = [
     isCurrent: false,
     location: "Remote",
     companyUrl: "https://www.infosys.com/",
+    logo: "/company/infosys.svg",
     technologies: ["Java", "Spring Boot", "Spring Security", "Hibernate", "PostgreSQL", "Redis", "Jira"],
     description: [
       "Built the **vendor, inventory and checkout modules** in Spring Boot for ShopStack, a multi-vendor e-commerce platform.",
@@ -38,6 +39,7 @@ export const experiences: Experience[] = [
     isCurrent: false,
     location: "Sri City, Andhra Pradesh",
     companyUrl: "https://www.iiits.ac.in/",
+    logo: "/company/iiit-sri-city.webp",
     technologies: ["Deep Learning", "Remote Sensing", "Dataset Validation", "Research"],
     description: [
       "Found **overlapping patches leaking across train and validation** in 50,000+ satellite tiles, then rebuilt geographically separate splits and re-ran every experiment.",

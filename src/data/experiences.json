@@ -22,7 +22,8 @@
       "Catalog pages hit the database on every load, so I moved those reads behind a **Redis cache**.",
       "Used **Spring Security, Hibernate and PostgreSQL** in two-week Jira sprints, with a senior engineer reviewing every change before merge."
     ],
-    "createdAt": "2026-12-14T00:00:00.000Z"
+    "createdAt": "2026-12-14T00:00:00.000Z",
+    "logo": "/company/infosys.svg"
   },
   {
     "id": "2",
@@ -43,7 +44,8 @@
       "Found **overlapping patches leaking across train and validation** in 50,000+ satellite tiles, then rebuilt geographically separate splits and re-ran every experiment.",
       "Co-authored the paper, now **under submission to AAAI 2027 (AISI track)**."
     ],
-    "createdAt": "2026-12-13T00:00:00.000Z"
+    "createdAt": "2026-12-13T00:00:00.000Z",
+    "logo": "/company/iiit-sri-city.webp"
   },
   {
     "id": "3",

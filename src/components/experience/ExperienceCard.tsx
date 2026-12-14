@@ -95,7 +95,7 @@ export function ExperienceCard({ experience }: ExperienceCardProps) {
       <CardContent className="px-4 pt-0 sm:px-6">
         <div className="space-y-3 sm:space-y-4">
           {/* Brief Summary - Always Visible */}
-          <div className="prose prose-sm max-w-none">
+          <div className="prose prose-sm dark:prose-invert max-w-none">
             <p className="text-muted-foreground text-sm leading-relaxed sm:text-base">
               <span
                 dangerouslySetInnerHTML={{
@@ -107,7 +107,7 @@ export function ExperienceCard({ experience }: ExperienceCardProps) {
 
           {/* Expandable Details */}
           {isExpanded && experience.description.length > 1 && (
-            <div className="prose prose-sm animate-in fade-in slide-in-from-top-2 max-w-none duration-300">
+            <div className="prose prose-sm dark:prose-invert animate-in fade-in slide-in-from-top-2 max-w-none duration-300">
               <ul className="text-muted-foreground space-y-1.5 text-sm sm:space-y-2 sm:text-base">
                 {experience.description.slice(1).map((item, index) => (
                   <li key={index} className="leading-relaxed">
