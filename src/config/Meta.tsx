@@ -111,7 +111,7 @@ export const pageMetadata: Record<string, PageMeta> = {
   "/work-experience": {
     title: "Work Experience - Research & Development",
     description:
-      "Explore my research experience in Machine Learning and Computer Vision at IIT Mandi, focusing on deep learning and remote sensing applications.",
+      "Explore my experience as a Java backend intern at Infosys and deep learning research intern at IIIT Sri City and IIT Mandi, covering remote sensing and computer vision.",
     keywords: [
       "work experience",
       "research experience",

@@ -13,7 +13,10 @@ export const ctaConfig = {
 
   // CTA button settings
   linkText: "Book a Free Call",
-  emailAddress: "satyamsinghpx@gmail.com",
+  emailAddress: "work@satym.in",
+  // Pre-filled into the email the button opens.
+  emailSubject: "hii",
+  emailBody: "hii",
 
   // Pre-text message
   preText: "Hey, you scrolled this far, let's talk.",

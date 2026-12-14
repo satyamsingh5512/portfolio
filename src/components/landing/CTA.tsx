@@ -42,7 +42,14 @@ export default function CTA({
       window.open(toBookingUrl(calLink), "_blank", "noopener,noreferrer");
       return;
     }
-    window.location.href = `mailto:${emailAddress}`;
+    const params = new URLSearchParams({
+      subject: ctaConfig.emailSubject,
+      body: ctaConfig.emailBody,
+    });
+    // URLSearchParams encodes spaces as "+", which mail clients show literally.
+    window.location.href = `mailto:${emailAddress}?${params
+      .toString()
+      .replace(/\+/g, "%20")}`;
   };
 
   return (
