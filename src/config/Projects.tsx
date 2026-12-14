@@ -47,7 +47,7 @@ export const projects: Project[] = [
     technologies: tech("TypeScript", "React", "Node.js", "PostgreSQL", "Redis", "Prisma"),
     github: "https://github.com/satyamsingh5512/Loose.ai",
     details: true,
-    projectDetailsPageSlug: "/projects/loose-ai",
+    projectDetailsPageSlug: "/projects/looseai",
     isWorking: false,
     featured: true,
     order: 3,

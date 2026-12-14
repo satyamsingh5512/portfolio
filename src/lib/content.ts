@@ -221,6 +221,99 @@ export async function getSiteProjectBySlug(
   );
 }
 
+// ─── Syncing config projects into an already-managed collection ─────────────
+
+export interface ProjectSyncResult {
+  created: string[];
+  updated: { title: string; fields: string[] }[];
+  unchanged: string[];
+  /** In the database but not in src/config. Never modified. */
+  untouched: string[];
+}
+
+function sameValue(a: unknown, b: unknown): boolean {
+  if (Array.isArray(a) && Array.isArray(b)) {
+    return a.length === b.length && a.every((value, i) => value === b[i]);
+  }
+  return (a ?? null) === (b ?? null);
+}
+
+/**
+ * Adds the src/config projects that the database is missing and refreshes the
+ * ones it already has (matched by exact title), without deleting anything.
+ *
+ * Needed because once /admin has touched projects the database is
+ * authoritative, so projects added to src/config never reach the public site.
+ * Documents that are not in src/config are left exactly as they are. For a
+ * matching title the content fields (description, technologies, links, image,
+ * featured, status, order) come from src/config; dates and category are kept.
+ */
+export async function syncConfigProjects(
+  options: { dryRun?: boolean } = {},
+): Promise<ProjectSyncResult> {
+  await connectToDatabase();
+  const existing = await ProjectModel.find({}).lean();
+  const byTitle = new Map(existing.map((doc) => [doc.title.trim(), doc]));
+  const result: ProjectSyncResult = {
+    created: [],
+    updated: [],
+    unchanged: [],
+    untouched: [],
+  };
+
+  const isGithub = (url?: string) => Boolean(url?.includes("github.com"));
+  const sorted = [...configProjects].sort(
+    (a, b) => (a.order ?? 999) - (b.order ?? 999),
+  );
+  const seen = new Set<string>();
+
+  for (const [index, p] of sorted.entries()) {
+    const link = p.link && p.link !== "#" ? p.link : undefined;
+    const fields = {
+      short_description:
+        p.description.length > 480
+          ? `${p.description.slice(0, 480)}…`
+          : p.description,
+      description: p.description,
+      technologies: p.technologies.map((t) => t.name),
+      github_url: p.github ?? (isGithub(link) ? link : null) ?? null,
+      live_url: p.live ?? (link && !isGithub(link) ? link : null) ?? null,
+      image: p.image || null,
+      featured: Boolean(p.featured),
+      status: p.isWorking ? ("completed" as const) : ("in-progress" as const),
+      order_index: p.order ?? index + 1,
+    };
+
+    const doc = byTitle.get(p.title.trim());
+    seen.add(p.title.trim());
+
+    if (!doc) {
+      result.created.push(p.title);
+      if (!options.dryRun) await ProjectModel.create({ title: p.title, ...fields });
+      continue;
+    }
+
+    const changed = (Object.keys(fields) as (keyof typeof fields)[]).filter(
+      (key) => !sameValue(doc[key], fields[key]),
+    );
+    if (changed.length === 0) {
+      result.unchanged.push(p.title);
+      continue;
+    }
+    result.updated.push({ title: p.title, fields: changed });
+    if (!options.dryRun) {
+      await ProjectModel.updateOne({ _id: doc._id }, { $set: fields });
+    }
+  }
+
+  result.untouched = existing
+    .map((doc) => doc.title.trim())
+    .filter((title) => !seen.has(title));
+
+  if (!options.dryRun) await markCollectionManaged("projects");
+  return result;
+}
+
 // ─── Taking over the built-in config entries ─────────────────────────────────
 
 export async function isCollectionManaged(

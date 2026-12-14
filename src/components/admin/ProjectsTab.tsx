@@ -23,7 +23,17 @@ import {
 import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import type { ProjectRecord } from "@/lib/supabase";
-import { Edit, Github, Globe, Plus, Star, Trash2 } from "lucide-react";
+import {
+  Download,
+  Edit,
+  Github,
+  Globe,
+  Loader2,
+  Plus,
+  Star,
+  Trash2,
+} from "lucide-react";
+import { useRouter } from "next/navigation";
 import { useEffect, useState } from "react";
 import { toast } from "sonner";
 
@@ -46,6 +56,41 @@ export function ProjectsTab({
     null,
   );
   const [loading, setLoading] = useState(false);
+  const router = useRouter();
+  const [syncing, setSyncing] = useState(false);
+
+  // Adds the built-in (src/config) projects the database is missing and
+  // refreshes the ones it has. Never deletes anything.
+  const handleSyncBuiltIn = async () => {
+    if (
+      !window.confirm(
+        "Add the built-in projects that are missing and refresh the ones with the same title (description, tech, links, image, order, featured)? Projects that are not built in are left untouched, and nothing is deleted.",
+      )
+    ) {
+      return;
+    }
+    setSyncing(true);
+    try {
+      const res = await fetch("/api/admin/import-defaults", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ collection: "projects", mode: "sync" }),
+      });
+      if (!res.ok) throw new Error(await readApiError(res, "Sync failed"));
+      const result = (await res.json()) as {
+        created: string[];
+        updated: unknown[];
+      };
+      toast.success(
+        `Added ${result.created.length}, refreshed ${result.updated.length} projects`,
+      );
+      router.refresh();
+    } catch (err) {
+      toast.error(err instanceof Error ? err.message : "Sync failed");
+    } finally {
+      setSyncing(false);
+    }
+  };
 
   // Form State
   const [title, setTitle] = useState("");
@@ -196,6 +241,20 @@ export function ProjectsTab({
             landing page; all projects appear on /projects.
           </p>
         </div>
+        <div className="flex flex-wrap items-center gap-2">
+          <Button
+            type="button"
+            variant="outline"
+            onClick={handleSyncBuiltIn}
+            disabled={syncing}
+          >
+            {syncing ? (
+              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
+            ) : (
+              <Download className="mr-2 h-4 w-4" />
+            )}
+            Sync built-in projects
+          </Button>
         <Dialog
           open={isDialogOpen}
           onOpenChange={(open) => {
@@ -377,6 +436,7 @@ export function ProjectsTab({
             </form>
           </DialogContent>
         </Dialog>
+        </div>
       </div>
 
       {usingConfigFallback && projects.length === 0 && (

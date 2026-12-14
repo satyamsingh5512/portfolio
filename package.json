@@ -23,6 +23,7 @@
     "knip": "knip",
     "test-telegram": "node --loader ts-node/esm src/validate/testTelegram.ts",
     "seed": "bun --env-file=.env.local scripts/seed-mongodb.ts",
+    "sync:projects": "tsx --env-file=.env.local scripts/sync-projects.ts",
     "optimize:icons": "node scripts/optimize-icon-svgs.mjs --write"
   },
   "lint-staged": {

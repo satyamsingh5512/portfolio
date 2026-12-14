@@ -3,39 +3,49 @@ import {
   CardContent,
   CardFooter,
   CardHeader,
-} from "@/components/ui/card";
-import { canOptimizeImage } from "@/lib/image";
-import type { ProjectRecord } from "@/lib/supabase";
-import { Link } from "next-view-transitions";
-import Image from "next/image";
-import React from "react";
+} from '@/components/ui/card';
+import { projects as configProjects } from '@/config/Projects';
+import type { ProjectRecord } from '@/lib/supabase';
+import { Link } from 'next-view-transitions';
+import React from 'react';
 
-import ArrowRight from "../svgs/ArrowRight";
-import Github from "../svgs/Github";
-import Website from "../svgs/Website";
-import { TechnologyIcon } from "../technologies/TechnologyMapper";
-import { Badge } from "../ui/badge";
-import { Hint } from "../ui/hint";
+import ArrowRight from '../svgs/ArrowRight';
+import Github from '../svgs/Github';
+import Website from '../svgs/Website';
+import { TechnologyIcon } from '../technologies/TechnologyMapper';
+import { Badge } from '../ui/badge';
+import { Hint } from '../ui/hint';
+import { ProjectMedia } from './ProjectMedia';
+
+// Live-site screenshots live in src/config; the database only stores the
+// cover image. Match by title so database-backed cards get the same animated
+// browser window as the config-backed ones.
+const previewByTitle = new Map(
+  configProjects
+    .filter((project) => project.preview)
+    .map((project) => [project.title, project.preview] as const),
+);
 
 interface DBProjectCardProps {
   project: ProjectRecord;
+  /** Above-the-fold cards load their media eagerly. */
+  priority?: boolean;
 }
 
-export function DBProjectCard({ project }: DBProjectCardProps) {
+export function DBProjectCard({
+  project,
+  priority = false,
+}: DBProjectCardProps) {
   return (
     <Card className="group relative h-full w-full overflow-hidden border-gray-100 p-0 shadow-none transition-all dark:border-gray-800">
       <CardHeader className="p-0">
         <div className="group relative aspect-video overflow-hidden">
           {project.image ? (
-            <Image
-              className="h-full w-full object-cover"
-              src={project.image}
-              alt={project.title}
-              width={1920}
-              height={1080}
-              sizes="(max-width: 768px) 100vw, 50vw"
-              loading="lazy"
-              unoptimized={!canOptimizeImage(project.image)}
+            <ProjectMedia
+              title={project.title}
+              image={project.image}
+              preview={previewByTitle.get(project.title)}
+              priority={priority}
             />
           ) : (
             <div className="from-primary/20 to-primary/5 flex h-full w-full items-center justify-center bg-linear-to-br">
@@ -119,13 +129,13 @@ export function DBProjectCard({ project }: DBProjectCardProps) {
           )}
 
           {/* Status Badge */}
-          {project.status && project.status !== "completed" && (
+          {project.status && project.status !== 'completed' && (
             <Badge
               variant={
-                project.status === "in-progress" ? "default" : "secondary"
+                project.status === 'in-progress' ? 'default' : 'secondary'
               }
             >
-              {project.status === "in-progress" ? "In Progress" : "Archived"}
+              {project.status === 'in-progress' ? 'In Progress' : 'Archived'}
             </Badge>
           )}
         </div>
@@ -176,8 +186,12 @@ export function DBProjectList({ projects, className }: DBProjectListProps) {
     <div
       className={`grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-2 ${className}`}
     >
-      {projects.map((project) => (
-        <DBProjectCard key={project.id} project={project} />
+      {projects.map((project, index) => (
+        <DBProjectCard
+          key={project.id}
+          project={project}
+          priority={index < 2}
+        />
       ))}
     </div>
   );

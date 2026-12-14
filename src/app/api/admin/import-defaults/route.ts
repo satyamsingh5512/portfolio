@@ -1,5 +1,9 @@
 import { authOptions } from "@/lib/auth";
-import { type ManagedCollection, importConfigDefaults } from "@/lib/content";
+import {
+  type ManagedCollection,
+  importConfigDefaults,
+  syncConfigProjects,
+} from "@/lib/content";
 import { revalidatePublicSite } from "@/lib/revalidate";
 import { getServerSession } from "next-auth";
 import { NextRequest, NextResponse } from "next/server";
@@ -7,6 +11,10 @@ import * as z from "zod";
 
 const requestSchema = z.object({
   collection: z.enum(["experiences", "achievements", "projects"]),
+  // "sync" (projects only) adds and refreshes built-in projects in a
+  // collection that already has documents. It never deletes anything.
+  mode: z.enum(["import", "sync"]).default("import"),
+  dryRun: z.boolean().default(false),
 });
 
 /**
@@ -32,6 +40,21 @@ export async function POST(request: NextRequest) {
 
   try {
     const collection: ManagedCollection = parsed.data.collection;
+
+    if (parsed.data.mode === "sync") {
+      if (collection !== "projects") {
+        return NextResponse.json(
+          { error: "sync is only available for projects" },
+          { status: 400 },
+        );
+      }
+      const result = await syncConfigProjects({
+        dryRun: parsed.data.dryRun,
+      });
+      if (!parsed.data.dryRun) revalidatePublicSite();
+      return NextResponse.json({ ...result, dryRun: parsed.data.dryRun });
+    }
+
     const imported = await importConfigDefaults(collection);
     revalidatePublicSite();
     return NextResponse.json({ imported });
