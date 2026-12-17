@@ -72,7 +72,7 @@ export const projects: Project[] = [
     title: "WalletSys",
     description:
       "Digital wallet backend built around an immutable double-entry ledger. Optimistic locking prevents double spends, a transactional outbox publishes events to Kafka reliably, and an idempotency protocol makes client retries safe",
-    image: "/project/walletsys-cover.webp",
+    image: "/project/walletsys-preview.webp",
     link: "https://github.com/satyamsingh5512/Ledger-Digital-Wallet",
     technologies: tech("Java", "Spring Boot", "PostgreSQL", "Redis", "Kafka", "Kubernetes"),
     github: "https://github.com/satyamsingh5512/Ledger-Digital-Wallet",
@@ -85,7 +85,7 @@ export const projects: Project[] = [
     title: "Tenant SaaS Backend",
     description:
       "Multi-tenant SaaS API in Go with tenant isolation enforced by PostgreSQL row-level security. Database-driven RBAC, rotating refresh tokens with theft detection, invitations, API keys, plan quotas and an audit log",
-    image: "/project/tenant-saas-backend-cover.webp",
+    image: "/project/tenant-saas-backend-preview.webp",
     link: "https://github.com/satyamsingh5512/Saas-Backend",
     technologies: tech("Go", "PostgreSQL", "Docker"),
     github: "https://github.com/satyamsingh5512/Saas-Backend",
@@ -111,7 +111,7 @@ export const projects: Project[] = [
     title: "NLPForge",
     description:
       "API-first NLP microservice. spaCy pipeline for entities and keywords, sentence embeddings and similarity, Gemini-backed summaries, and a Redis cache that holds p95 under 20 ms, with 94% test coverage",
-    image: "/project/nlpforge-cover.webp",
+    image: "/project/nlpforge-preview.webp",
     link: "https://github.com/satyamsingh5512/NLP-Forge",
     technologies: tech("Python", "FastAPI", "Redis", "Docker"),
     github: "https://github.com/satyamsingh5512/NLP-Forge",
@@ -124,8 +124,7 @@ export const projects: Project[] = [
     title: "Jagah",
     description:
       "Jagah (Hindi for \"space\") is an ephemeral AWS S3 explorer that runs entirely in the browser with no backend. Credentials live only in memory, files download through short-lived presigned URLs, and the UI ships a light and dark mode",
-    image:
-      "https://res.cloudinary.com/dnuxivxnu/image/upload/v1778788034/portfolio/projects/tdvfdyet79onjgeka9az.jpg",
+    image: "/project/jagah-preview.webp",
     link: "https://jagah.satym.in/",
     technologies: tech("React", "TypeScript", "AWS", "CSS"),
     github: "https://github.com/satyamsingh5512/jagah-s3",
