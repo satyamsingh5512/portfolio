@@ -56,7 +56,7 @@ export const projects: Project[] = [
     title: "RefundGuard",
     description:
       "AI support agent that proposes refunds and never moves money itself. A LangGraph agent reads payment records over MCP, policy rules gate every proposal, a human approves risky ones, and a Temporal workflow executes the refund exactly once, even through worker crashes",
-    image: "/project/refundguard-cover.webp",
+    image: "/project/refundguard-preview.webp",
     link: "https://github.com/satyamsingh5512/Refund-Guard",
     technologies: tech("Java", "Python", "PostgreSQL", "Docker"),
     github: "https://github.com/satyamsingh5512/Refund-Guard",
