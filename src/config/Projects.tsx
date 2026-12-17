@@ -14,7 +14,7 @@ export const projects: Project[] = [
     title: "Real-Time Notification System",
     description:
       "Multi-channel notification platform on Kafka. Idempotent consumers, per-user preferences and quiet hours, a strategy-pattern dispatcher for email, SMS, push and WebSocket, retry topics with a dead-letter queue, and Redis pub/sub fan-out across Kubernetes pods",
-    image: "/project/notification-system-cover.webp",
+    image: "/project/notification-system-preview.webp",
     link: "https://github.com/satyamsingh5512/Real-Time-Notification-System",
     technologies: tech("Java", "Spring Boot", "Kafka", "PostgreSQL", "Redis", "Kubernetes"),
     github: "https://github.com/satyamsingh5512/Real-Time-Notification-System",
